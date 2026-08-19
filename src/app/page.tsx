@@ -15,7 +15,7 @@ const tracksMeta = [
 
 const partners = [
   { name: "TiDB", img: "/images/partners/tidb.png" },
-  { name: "UNITREE 宇树科技", img: "/images/partners/unitree.svg" },
+  { name: "UNITREE 宇树科技", img: "/images/partners/unitree.png" },
   { name: "群核科技 MANYCORE", img: "/images/partners/manycore.png" },
   { name: "天识科技 ANTLINKS", img: "/images/partners/antlinks.png" },
   { name: "德适科技 DIAGENS", img: "/images/partners/diagens.png" },
