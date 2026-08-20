@@ -605,27 +605,32 @@ export default function HomePage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
               {
-                day: "Day 1", date: t("08.27 周四", "08.27 Thu"), label: t("开幕 · 组队 · 启动", "Opening · Teams · Kickoff"), color: "#6366f1",
+                day: "Day 1", date: t("08.27 周四", "08.27 Thu"), label: t("启动 · 培训 · 挑战开始", "Kickoff · Training · Challenge Starts"), color: "#6366f1",
                 timelineItems: [
-                  { time: "09:00", event: t("签到 & 开幕式", "Check-in & Opening Ceremony"), icon: "🎉" },
-                  { time: "10:00", event: t("灵感分享 & 技术体验", "Idea Sharing & Tech Experience"), icon: "💡" },
-                  { time: "13:00", event: t("团队组建 & 黑客松开始", "Team Formation & Hackathon Kickoff"), icon: "🤝" },
+                  { time: "07:30", event: t("参赛者签到 & 场地熟悉", "Check-in & Venue Orientation"), icon: "📋" },
+                  { time: "09:00", event: t("赛道发布 & 启动仪式", "Track Reveal & Opening Ceremony"), icon: "🎉" },
+                  { time: "10:00", event: t("Vibe Coding Bootcamp 培训", "Vibe Coding Bootcamp"), icon: "💡" },
+                  { time: "11:00", event: t("选手组队", "Team Formation"), icon: "🤝" },
+                  { time: "12:00", event: t("48小时挑战正式开始！", "48-Hour Challenge Starts!"), icon: "🚀" },
+                  { time: "20:00", event: t("企业分享 · TiDB / Bittensor / ToDesk", "Sponsor Talks · TiDB / Bittensor / ToDesk"), icon: "🎤" },
                 ],
               },
               {
-                day: "Day 2", date: t("08.28 周五", "08.28 Fri"), label: t("冲刺 · 开发 · 狂欢", "Sprint · Build · Party"), color: "#f97316",
+                day: "Day 2", date: t("08.28 周五", "08.28 Fri"), label: t("冲刺 · 开发 · 科创之夜", "Sprint · Build · Innovation Night"), color: "#f97316",
                 timelineItems: [
-                  { time: "00:00", event: t("项目开发 & 导师辅导", "Project Dev & Mentor Support"), icon: "💻" },
-                  { time: "19:00", event: t("Dream Disco 派对之夜", "Dream Disco Party Night"), icon: "🪩" },
-                  { time: "22:00", event: t("最后冲刺阶段", "Final Sprint Phase"), icon: "🚀" },
+                  { time: "08:00", event: t("集中开发", "Full Day Development"), icon: "💻" },
+                  { time: "19:00", event: t("科创之夜", "Innovation Night"), icon: "🌟" },
                 ],
               },
               {
-                day: "Day 3", date: t("08.29 周六", "08.29 Sat"), label: t("Demo · 颁奖 · 闭幕", "Demo · Awards · Closing"), color: "#10b981",
+                day: "Day 3", date: t("08.29 周六", "08.29 Sat"), label: t("提交 · Demo · 颁奖", "Submit · Demo · Awards"), color: "#10b981",
                 timelineItems: [
-                  { time: "00:00", event: t("最后冲刺 & 提交", "Final Sprint & Submission"), icon: "⏰" },
-                  { time: "13:00", event: t("Final Demo Day 展示", "Final Demo Day"), icon: "🏆" },
-                  { time: "17:00", event: t("颁奖典礼 & 闭幕", "Awards Ceremony & Closing"), icon: "🎊" },
+                  { time: "08:00", event: t("最终开发与 Demo 打磨", "Final Development & Demo Polish"), icon: "⚙️" },
+                  { time: "12:00", event: t("作品提交截止", "Submission Deadline"), icon: "⏰" },
+                  { time: "12:00", event: t("分赛道 Pitch & 评委初评", "Track Pitches & Judge Review"), icon: "🎯" },
+                  { time: "15:00", event: t("Demo Stage 优秀项目展示", "Demo Stage Showcase"), icon: "🏆" },
+                  { time: "16:30", event: t("颁奖仪式 & 闭幕致辞", "Awards Ceremony & Closing"), icon: "🎊" },
+                  { time: "17:30", event: t("自由交流", "Networking"), icon: "✨" },
                 ],
               },
             ].map((d) => (
