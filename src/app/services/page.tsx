@@ -120,36 +120,6 @@ const tracks = [
   },
 ];
 
-const divisions = [
-  {
-    number: "01",
-    name: "Discovery Division",
-    label: "高中生组",
-    age: "14–18 岁",
-    gradient: "from-[#6366f1] to-[#3b82f6]",
-    desc: "强调创意、观察力、表达与基础 Demo",
-    points: ["发现真实问题", "提出有价值的创意", "完成基础 Demo 展示"],
-  },
-  {
-    number: "02",
-    name: "Delta Division",
-    label: "大学生组",
-    age: "18–24 岁",
-    gradient: "from-[#8b5cf6] to-[#06b6d4]",
-    desc: "强调产品完整度、用户洞察与 Demo 质量",
-    points: ["产品完整度验证", "用户需求深度洞察", "高质量 Demo 交付"],
-  },
-  {
-    number: "03",
-    name: "Deep Space Division",
-    label: "开放展示组",
-    age: "25 岁以上",
-    gradient: "from-[#f472b6] to-[#6366f1]",
-    desc: "可参与展示或特别挑战，不进入主奖项竞争",
-    points: ["特别挑战赛道", "展示前沿创意", "对接国际资源"],
-  },
-];
-
 const competitionFlow = [
   {
     step: 1, name: "Dream Pitch", subtitle: "灵感提出", time: "周四 12:00–14:00",
@@ -249,39 +219,6 @@ export default function ServicesPage() {
           ? ["Exclusive Global E-commerce Live Agent", "6 offline training camp slots", "1 direct Offer slot"]
           : tr.prizes,
         tags: lang === "en" ? ["E-commerce", "Fintech", "Global", "AI Retail"] : tr.tags,
-      },
-    ][i],
-  }));
-
-  const tDivisions = divisions.map((d, i) => ({
-    ...d,
-    ...[
-      {
-        name: t("Discovery Division", "Discovery Division"),
-        label: t("高中生组", "High School"),
-        age: t("14–18 岁", "Age 14–18"),
-        desc: t("强调创意、观察力、表达与基础 Demo", "Focus on creativity, observation, expression & basic Demo"),
-        points: lang === "en"
-          ? ["Discover real-world problems", "Propose valuable creative ideas", "Complete a basic experiential Demo"]
-          : d.points,
-      },
-      {
-        name: t("Delta Division", "Delta Division"),
-        label: t("大学生组", "University"),
-        age: t("18–24 岁", "Age 18–24"),
-        desc: t("强调产品完整度、用户洞察与 Demo 质量", "Focus on product completeness, user insight & Demo quality"),
-        points: lang === "en"
-          ? ["Deep user needs analysis", "Build a complete product prototype", "High-quality Demo presentation & Q&A"]
-          : d.points,
-      },
-      {
-        name: t("Deep Space Division", "Deep Space Division"),
-        label: t("开放展示组", "Open Division"),
-        age: t("25 岁以上", "Age 25+"),
-        desc: t("可参与展示或特别挑战，不进入主奖项竞争", "Participate in showcases or special challenges, not competing for main prizes"),
-        points: lang === "en"
-          ? ["Join special challenge tracks", "Showcase frontier ideas", "Connect with international resources"]
-          : d.points,
       },
     ][i],
   }));
@@ -422,42 +359,25 @@ export default function ServicesPage() {
           <div className="text-center mb-16">
             <div className="tag mx-auto mb-4">{t("参赛人群", "Participants")}</div>
             <h2 className="text-4xl font-black text-[#0f0e2a] mb-4">
-              {t("让更多年轻人", "Empowering Young")}{" "}<span className="gradient-text">{t("参与", "Builders")}</span>
+              {t("所有人都可以", "Open to")}{" "}<span className="gradient-text">{t("参与", "Anyone")}</span>
             </h2>
             <p className="text-gray-500 max-w-xl mx-auto">
-              {t("面向高中生与大学生，设置分组兼顾开放性与公平性，让不同阶段的年轻创意都能被看见与鼓励", "Open to high school and university students — structured divisions that balance inclusivity and fairness, so every stage of young creativity can be seen and celebrated.")}
+              {t("不限年龄、不限背景，任何对 AI 创业感兴趣的人都欢迎报名参赛", "No age limit, no background required — anyone passionate about AI and entrepreneurship is welcome to join.")}
             </p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-            {tDivisions.map((d, i) => (
-              <div key={i} className="bg-white border border-gray-100 shadow-sm rounded-2xl p-8 hover:border-indigo-100 hover:shadow-md transition-all">
-                <div className={`text-4xl font-black bg-gradient-to-r ${d.gradient} bg-clip-text text-transparent mb-2`}>
-                  {d.number}
-                </div>
-                <h3 className="text-[#0f0e2a] font-black text-xl mb-1">{d.name}</h3>
-                <div className="flex items-center gap-2 mb-4">
-                  <span className="tag">{d.label}</span>
-                  <span className="text-gray-400 text-xs">{d.age}</span>
-                </div>
-                <p className={`text-sm font-medium bg-gradient-to-r ${d.gradient} bg-clip-text text-transparent mb-4`}>
-                  {d.desc}
-                </p>
-                <ul className="space-y-2">
-                  {d.points.map((p, j) => (
-                    <li key={j} className="flex items-center gap-2 text-sm text-gray-600">
-                      <span className={`w-4 h-4 rounded-full bg-gradient-to-br ${d.gradient} flex items-center justify-center text-white text-xs shrink-0`}>✓</span>
-                      {p}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
           </div>
           {/* Team composition note */}
-          <div className="bg-white border border-indigo-100 rounded-2xl p-5 text-center shadow-sm mb-12">
-            <p className="text-gray-600 text-sm">
-              {t("建议每队", "Recommended team size:")} <span className="text-[#0f0e2a] font-bold">3–5 {t("人", "members")}</span>；{t("每队最多一名明显", "max one clearly")} <span className="gradient-text font-bold">technical-leaning participant</span> {t("每队", "per team")}
-            </p>
+          <div className="bg-white border border-indigo-100 rounded-2xl p-6 shadow-sm mb-12 max-w-2xl mx-auto">
+            <h3 className="text-[#0f0e2a] font-black text-lg mb-4 text-center">{t("组队规则", "Team Rules")}</h3>
+            <div className="space-y-3">
+              <div className="flex items-start gap-3 text-sm text-gray-700">
+                <span className="w-5 h-5 rounded-full bg-gradient-to-br from-[#f97316] to-[#ef4444] flex items-center justify-center text-white text-xs shrink-0 mt-0.5">🤖</span>
+                <span><span className="font-bold text-[#0f0e2a]">{t("宇树科技赛道", "UNITREE Track")}</span>：{t("每队 3–6 人", "3–6 members per team")}</span>
+              </div>
+              <div className="flex items-start gap-3 text-sm text-gray-700">
+                <span className="w-5 h-5 rounded-full bg-gradient-to-br from-[#6366f1] to-[#8b5cf6] flex items-center justify-center text-white text-xs shrink-0 mt-0.5">✦</span>
+                <span><span className="font-bold text-[#0f0e2a]">{t("其余所有赛道", "All Other Tracks")}</span>：{t("1–3 人，单人即可参赛", "1–3 members, solo participants welcome")}</span>
+              </div>
+            </div>
           </div>
 
           {/* Team Roles */}
