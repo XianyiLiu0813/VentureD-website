@@ -96,14 +96,6 @@ export default function HomePage() {
     ][i],
   }));
 
-  const experiences = [
-    { icon: "⚡", title: "Hackathon Challenge", desc: t("48 小时极限创造\n从 0 到 1 打造 Agent 项目", "48-Hour Extreme Build\nCreate an Agent project from 0 to 1") },
-    { icon: "🔮", title: "D-Lab Technology", desc: t("前沿科技体验\n与顶尖技术零距离", "Cutting-Edge Tech Experience\nFace-to-face with top technology") },
-    { icon: "🎉", title: "Dream Disco Night", desc: t("创意派对之夜\n音乐 × 创意 × 灵感碰撞", "Creative Party Night\nMusic × Ideas × Inspiration") },
-    { icon: "🏕️", title: "D-Camp Experience", desc: t("沉浸式营地体验\n学习 · 追梦 · 共同成长", "Immersive Camp Experience\nLearn · Dream · Grow together") },
-    { icon: "🏆", title: "Final Demo Day", desc: t("巅峰展示创意\n向世界展示你的创造力", "Showcase Your Creation\nShow the world what you built") },
-  ];
-
   const whyItems = [
     { title: t("真实场景驱动", "Real-World Scenarios"), desc: t("聚焦 Agent 在真实世界的应用，不只是纸上创意，而是可落地的解决方案。", "Focused on real-world Agent applications — not just ideas on paper, but solutions that actually work.") },
     { title: t("顶尖资源加持", "Top-Tier Resources"), desc: t("行业导师、AI 技术平台、投资机构——全方位资源支持你的项目。", "Industry mentors, AI platforms, and investment institutions — full-stack support for your project.") },
@@ -481,38 +473,6 @@ export default function HomePage() {
                 </div>
               </div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── FIVE CORE EXPERIENCES — bg-city.jpg with purple overlay ── */}
-      <section
-        className="py-24 px-6 relative overflow-hidden"
-        style={{
-          backgroundImage: "url('/images/bg-city.jpg')",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-        }}
-      >
-        <div className="absolute inset-0" style={{
-          background: "linear-gradient(135deg, rgba(79,70,229,0.93) 0%, rgba(109,40,217,0.91) 50%, rgba(99,102,241,0.92) 100%)",
-        }} />
-        <div className="relative z-10 max-w-7xl mx-auto">
-          <div className="flex flex-col lg:flex-row gap-16">
-            <div className="lg:w-56 shrink-0">
-              <p className="text-sm font-bold tracking-[0.2em] text-indigo-300 uppercase mb-3">Five Core Experiences</p>
-              <h2 className="text-5xl font-black text-white leading-tight mb-5">{t("五大", "Five")}<br />{t("体验", "Experiences")}</h2>
-              <Link href="/services" className="inline-flex items-center gap-1 text-sm font-semibold text-indigo-300 hover:text-white hover:gap-2 transition-all">{t("查看更多", "Learn More")} <span>→</span></Link>
-            </div>
-            <div className="flex-1 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-              {experiences.map((e, i) => (
-                <div key={i} className="bg-white/10 backdrop-blur-sm rounded-2xl p-5 border border-white/20 hover:bg-white/20 transition-all">
-                  <div className="text-3xl mb-4">{e.icon}</div>
-                  <h4 className="font-bold text-white text-sm leading-snug mb-2">{e.title}</h4>
-                  <p className="text-[13px] text-indigo-200 leading-relaxed whitespace-pre-line">{e.desc}</p>
-                </div>
-              ))}
-            </div>
           </div>
         </div>
       </section>
