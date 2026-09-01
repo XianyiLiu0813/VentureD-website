@@ -18,8 +18,8 @@ const dancingScript = Dancing_Script({
 });
 
 export const metadata: Metadata = {
-  title: "VentureD Hackathon — Agent for the Real World",
-  description: "VentureD Hackathon 2026 · 48小时极限创造 · 杭州 → 新加坡",
+  title: "VentureD — 连接下一代科技人才与产业的创新平台",
+  description: "VentureD is an innovation platform connecting next-gen tech talent with industry. Flagship event: VentureD Hackathon 2026, Hangzhou.",
 };
 
 export default function RootLayout({

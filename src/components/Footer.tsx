@@ -18,10 +18,10 @@ export default function Footer() {
               <img src="/images/logo-full.jpg" alt="VentureD" className="h-8 w-auto object-contain" />
             </div>
             <div className="mt-4 leading-tight">
-              <div className="font-black text-sm tracking-tight text-gray-400">HACKATHON</div>
+              <div className="font-black text-sm tracking-tight text-gray-400">INNOVATION PLATFORM</div>
             </div>
             <p className="text-gray-500 text-xs mt-3 italic" style={{ fontFamily: "var(--font-dancing), cursive" }}>
-              Agent for the Real World
+              Connecting Talent &amp; Industry
             </p>
             <div
               className="mt-5 inline-flex items-end rounded-2xl overflow-hidden"
@@ -37,10 +37,9 @@ export default function Footer() {
               {t("快速导航", "Quick Links")}
             </h4>
             <ul className="space-y-2.5 text-sm text-gray-300">
-              <li><Link href="/about" className="hover:text-white transition-colors">{t("赛事介绍", "About")}</Link></li>
-              <li><Link href="/services" className="hover:text-white transition-colors">{t("赛道", "Tracks")}</Link></li>
-              <li><Link href="/contact" className="hover:text-white transition-colors">{t("联系方式", "Contact")}</Link></li>
-              <li><Link href="/services#guide" className="hover:text-white transition-colors">{t("参赛指南", "Participant Guide")}</Link></li>
+              <li><Link href="/services" className="hover:text-white transition-colors">{t("活动", "Events")}</Link></li>
+              <li><Link href="/contact" className="hover:text-white transition-colors">{t("合作", "Partners")}</Link></li>
+              <li><Link href="/about" className="hover:text-white transition-colors">{t("关于我们", "About")}</Link></li>
             </ul>
           </div>
 
@@ -50,9 +49,8 @@ export default function Footer() {
               {t("资源", "Resources")}
             </h4>
             <ul className="space-y-2.5 text-sm text-gray-300">
-              <li><Link href="/contact" className="hover:text-white transition-colors">{t("合作伙伴", "Partners")}</Link></li>
-              <li><Link href="/contact" className="hover:text-white transition-colors">{t("赞助方案", "Sponsorship")}</Link></li>
-              <li><Link href="/about" className="hover:text-white transition-colors">{t("新闻 & 媒体", "News & Media")}</Link></li>
+              <li><Link href="/contact" className="hover:text-white transition-colors">{t("企业合作", "Corporate Partnership")}</Link></li>
+              <li><Link href="/contact" className="hover:text-white transition-colors">{t("社群加入", "Join Community")}</Link></li>
             </ul>
           </div>
 

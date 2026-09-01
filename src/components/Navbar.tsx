@@ -7,16 +7,16 @@ import { useLanguage } from "@/context/LanguageContext";
 
 const navLinksZh = [
   { href: "/", label: "首页", sub: "Home" },
-  { href: "/about", label: "赛事介绍", sub: "About" },
-  { href: "/services", label: "赛道", sub: "Tracks" },
-  { href: "/contact", label: "合作伙伴", sub: "Partners" },
+  { href: "/services", label: "活动", sub: "Events" },
+  { href: "/contact", label: "合作", sub: "Partners" },
+  { href: "/about", label: "关于", sub: "About" },
 ];
 
 const navLinksEn = [
   { href: "/", label: "Home", sub: "首页" },
-  { href: "/about", label: "About", sub: "赛事介绍" },
-  { href: "/services", label: "Tracks", sub: "赛道" },
-  { href: "/contact", label: "Partners", sub: "合作伙伴" },
+  { href: "/services", label: "Events", sub: "活动" },
+  { href: "/contact", label: "Partners", sub: "合作" },
+  { href: "/about", label: "About", sub: "关于" },
 ];
 
 export default function Navbar() {
@@ -25,9 +25,7 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const { lang, setLang } = useLanguage();
   const navLinks = lang === "en" ? navLinksEn : navLinksZh;
-  const regUrl = lang === "en"
-    ? "https://docs.google.com/forms/d/e/1FAIpQLSd3heep5VmjnBZWjR-QzuAyf8qJ-_j00AOEUoyxyqoaYCzlTQ/viewform?usp=header"
-    : "https://wj.qq.com/s2/27332848/a062/";
+  const contactUrl = "/contact";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 30);
@@ -80,14 +78,12 @@ export default function Navbar() {
           >
             {lang === "zh" ? "EN" : "中文"}
           </button>
-          <a
-            href={regUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="bg-gradient-to-r from-[#f97316] to-[#ef4444] text-white px-6 py-2.5 rounded-full text-sm font-bold shadow-md hover:shadow-lg hover:opacity-90 transition-all whitespace-nowrap"
+          <Link
+            href={contactUrl}
+            className="bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] text-white px-6 py-2.5 rounded-full text-sm font-bold shadow-md hover:shadow-lg hover:opacity-90 transition-all whitespace-nowrap"
           >
-            {lang === "zh" ? "立即报名 →" : "Apply Now →"}
-          </a>
+            {lang === "zh" ? "企业合作 →" : "Partner with Us →"}
+          </Link>
         </div>
 
         {/* Mobile Menu Button */}
@@ -124,15 +120,13 @@ export default function Navbar() {
             >
               {lang === "zh" ? "Switch to EN" : "切换中文"}
             </button>
-            <a
-              href={regUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex-1 bg-gradient-to-r from-[#f97316] to-[#ef4444] text-white text-center px-5 py-2.5 rounded-full text-sm font-bold"
+            <Link
+              href="/contact"
+              className="flex-1 bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] text-white text-center px-5 py-2.5 rounded-full text-sm font-bold"
               onClick={() => setMenuOpen(false)}
             >
-              {lang === "zh" ? "立即报名 →" : "Apply Now →"}
-            </a>
+              {lang === "zh" ? "企业合作 →" : "Partner with Us →"}
+            </Link>
           </div>
         </div>
       )}
