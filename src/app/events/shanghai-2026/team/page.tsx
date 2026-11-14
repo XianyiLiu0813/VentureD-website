@@ -2,14 +2,16 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
-import { IDENTITIES, SKILLS } from "@/lib/hackathon";
+import { ATTENDANCE, MIN_ONSITE, ROLES, SKILLS } from "@/lib/hackathon";
 import ParticipantShell, { inputClass, readSavedCode, saveCode } from "@/components/ParticipantShell";
 import ParticipantTicket from "@/components/ParticipantTicket";
+import JoinGroupCard from "@/components/JoinGroupCard";
+import ProfileEditor from "@/components/ProfileEditor";
 import { Avatar, EmptySlot } from "@/components/Avatar";
 
-type Member = { id: string; name: string; identity: string; skills: string[]; wechat: string; isLeader: boolean };
+type Member = { id: string; name: string; role: string | null; attendance: string | null; skills: string[]; wechat: string; intro: string | null; problem: string | null; isLeader: boolean };
 type Team = { id: string; code: string; name: string; lookingFor: string | null; leaderId: string; members: Member[] };
-type Me = { id: string; name: string; code: string; identity: string };
+type Me = { id: string; name: string; code: string; role: string | null; attendance: string | null };
 type State = { me: Me; team: Team | null };
 
 const primaryBtn = "rounded-full px-6 py-3 text-sm font-bold text-white transition-all hover:opacity-90 disabled:opacity-60";
@@ -24,6 +26,7 @@ export default function TeamPage() {
   const [error, setError] = useState("");
   const [booting, setBooting] = useState(true);
   const [showTicket, setShowTicket] = useState(false);
+  const [editing, setEditing] = useState(false);
 
   const errors: Record<string, string> = {
     INVALID_CODE: t("参赛码不对，请检查后重试", "That participant code isn't valid"),
@@ -73,7 +76,7 @@ export default function TeamPage() {
   }
 
   return (
-    <ParticipantShell title={t("我的队伍", "My Team")} subtitle={t("每队 1–3 人 · 用队伍码邀请队友", "Teams of 1–3 · Invite teammates with your team code")}>
+    <ParticipantShell title={t("我的队伍", "My Team")} subtitle={t(`每队最多 3 人，至少 ${MIN_ONSITE} 人全程线下 · 用队伍码邀请队友`, `Up to 3 per team, ${MIN_ONSITE}+ on-site full-time · Invite with your team code`)}>
       {booting ? (
         <div className={`${card} p-10`}><p className="text-center text-sm text-gray-400">{t("加载中…", "Loading…")}</p></div>
       ) : !state ? (
@@ -82,14 +85,15 @@ export default function TeamPage() {
         <>
           <div className="rounded-full bg-white border border-indigo-50 shadow-lg shadow-indigo-200/30 pl-2 pr-5 py-2 mb-5 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <Avatar name={state.me.name} identity={state.me.identity} size={40} />
+              <Avatar name={state.me.name} role={state.me.role} size={40} />
               <div className="min-w-0">
                 <p className="font-bold text-[#0f0e2a] text-sm truncate">{state.me.name}</p>
                 <p className="font-mono text-xs text-indigo-500">{state.me.code}</p>
               </div>
             </div>
             <div className="flex items-center gap-4 shrink-0">
-              <button onClick={() => setShowTicket(true)} className="text-xs font-bold text-indigo-600 hover:text-indigo-800">{t("我的参赛证", "My badge")}</button>
+              <button onClick={() => setEditing(true)} className="text-xs font-bold text-indigo-600 hover:text-indigo-800">{t("修改信息", "Edit info")}</button>
+              <button onClick={() => setShowTicket(true)} className="text-xs font-bold text-indigo-600 hover:text-indigo-800">{t("参赛证", "Badge")}</button>
               <button onClick={signOut} className="text-xs font-semibold text-gray-400 hover:text-gray-600">{t("切换", "Switch")}</button>
             </div>
           </div>
@@ -97,16 +101,27 @@ export default function TeamPage() {
             <div className="h-2" style={{ background: "linear-gradient(90deg, #6366f1, #8b5cf6, #ec4899, #f97316)" }} />
             <div className="p-6 sm:p-9">
               {error && <ErrorBox text={error} />}
+              {(!state.me.attendance || !state.me.role) && (
+                <button onClick={() => setEditing(true)} className="w-full mb-6 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-left hover:bg-amber-100/60 transition-colors">
+                  <p className="text-sm font-bold text-amber-900">{t("请补充你的参与方式和战队位置", "Please add your attendance and crew seat")}</p>
+                  <p className="text-xs text-amber-800/80 mt-0.5">{t("你报名时还没有这两项。补充后队伍才能正确统计线下人数 → 点这里修改", "These weren't on the form when you registered. Add them so your team's on-site count is right → edit")}</p>
+                </button>
+              )}
               {state.team ? <TeamView state={state} busy={busy} call={call} /> : <NoTeam busy={busy} call={call} />}
             </div>
           </div>
+          <div className="mt-5"><JoinGroupCard /></div>
         </>
+      )}
+
+      {editing && state && (
+        <ProfileEditor code={state.me.code} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); call("me"); }} />
       )}
 
       {showTicket && state && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-5 bg-[#0f0e2a]/60 backdrop-blur-sm" onClick={() => setShowTicket(false)}>
           <div onClick={(e) => e.stopPropagation()} className="w-full max-w-[360px]">
-            <ParticipantTicket name={state.me.name} identity={state.me.identity} code={state.me.code} notchColor="#2a2650" />
+            <ParticipantTicket name={state.me.name} role={state.me.role} code={state.me.code} notchColor="#2a2650" />
             <p className="text-center text-xs text-white/70 mt-4">{t("截图保存 · 点空白处关闭", "Screenshot to save · tap outside to close")}</p>
           </div>
         </div>
@@ -229,9 +244,12 @@ function TeamView({ state, busy, call }: { state: State; busy: boolean; call: Ca
   const [lookingFor, setLookingFor] = useState(team.lookingFor ?? "");
   const [copied, setCopied] = useState(false);
 
-  const identityLabel = (v: string) => { const i = IDENTITIES.find((x) => x.value === v); return i ? t(i.zh, i.en) : v; };
+  const roleLabel = (v: string | null) => { const r = ROLES.find((x) => x.value === v); return r ? `${r.name} · ${t(r.zh, r.en)}` : t("参赛者", "Participant"); };
   const skillLabel = (v: string) => { const s = SKILLS.find((x) => x.value === v); return s ? t(s.zh, s.en) : v; };
+  const attendanceLabel = (v: string | null) => { const a = ATTENDANCE.find((x) => x.value === v); return a ? t(a.zh, a.en) : t("未填参与方式", "Attendance not set"); };
   const open = 3 - team.members.length;
+  const onsite = team.members.filter((m) => m.attendance === "full").length;
+  const onsiteOk = onsite >= MIN_ONSITE;
 
   return (
     <div className="space-y-7">
@@ -247,7 +265,7 @@ function TeamView({ state, busy, call }: { state: State; busy: boolean; call: Ca
       ) : (
         <div className="text-center">
           <div className="flex justify-center -space-x-3 mb-5">
-            {team.members.map((m) => <Avatar key={m.id} name={m.name} identity={m.identity} size={64} />)}
+            {team.members.map((m) => <Avatar key={m.id} name={m.name} role={m.role} size={64} />)}
             {Array.from({ length: open }, (_, i) => <EmptySlot key={i} size={64} />)}
           </div>
           <p className="font-black text-3xl text-[#0f0e2a]">{team.name}</p>
@@ -258,6 +276,20 @@ function TeamView({ state, busy, call }: { state: State; busy: boolean; call: Ca
           {isLeader && <button onClick={() => setEditing(true)} className="mt-2 text-xs font-semibold text-indigo-500 hover:text-indigo-700">{t("编辑队名和招募需求", "Edit name & needs")}</button>}
         </div>
       )}
+
+      <div className={`rounded-2xl border px-5 py-4 flex items-start gap-3 ${onsiteOk ? "border-emerald-100 bg-emerald-50/60" : "border-amber-200 bg-amber-50"}`}>
+        <span className={`mt-0.5 w-6 h-6 rounded-full flex items-center justify-center text-xs font-black text-white shrink-0 ${onsiteOk ? "bg-emerald-500" : "bg-amber-500"}`}>{onsiteOk ? "✓" : "!"}</span>
+        <div>
+          <p className={`text-sm font-bold ${onsiteOk ? "text-emerald-800" : "text-amber-900"}`}>
+            {t(`全程线下成员 ${onsite}/${MIN_ONSITE}`, `Full-time on-site members ${onsite}/${MIN_ONSITE}`)}
+          </p>
+          <p className={`text-xs mt-0.5 leading-relaxed ${onsiteOk ? "text-emerald-700/80" : "text-amber-800/80"}`}>
+            {onsiteOk
+              ? t("已满足：12 月 25–27 日至少 2 人同时在上海现场。", "Requirement met: at least 2 members on-site in Shanghai together for Dec 25–27.")
+              : t(`每支队伍需要至少 ${MIN_ONSITE} 人全程在上海现场，还差 ${MIN_ONSITE - onsite} 人。可以去找队友广场找「全程线下」的队友。`, `Each team needs ${MIN_ONSITE} members on-site full-time — ${MIN_ONSITE - onsite} more needed. Look for "on-site, all 3 days" people on the board.`)}
+          </p>
+        </div>
+      </div>
 
       <div className="relative rounded-2xl overflow-hidden px-6 py-6 flex flex-wrap items-center justify-between gap-4"
         style={{ background: "radial-gradient(120% 140% at 100% 0%, #4c3bd1 0%, #1f1a78 50%, #0c0b26 100%)" }}>
@@ -276,9 +308,10 @@ function TeamView({ state, busy, call }: { state: State; busy: boolean; call: Ca
         </p>
         <div className="space-y-2.5">
           {team.members.map((m) => (
-            <div key={m.id} className="flex items-center justify-between gap-3 rounded-2xl border border-gray-100 px-4 py-3 hover:border-indigo-100 transition-colors">
+            <div key={m.id} className="rounded-2xl border border-gray-100 px-4 py-3 hover:border-indigo-100 transition-colors">
+             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <Avatar name={m.name} identity={m.identity} size={40} />
+                <Avatar name={m.name} role={m.role} size={40} />
                 <div className="min-w-0">
                   <p className="font-bold text-[#0f0e2a] text-sm">
                     {m.name}
@@ -286,7 +319,7 @@ function TeamView({ state, busy, call }: { state: State; busy: boolean; call: Ca
                     {m.id === state.me.id && <span className="ml-1.5 text-[10px] font-semibold text-gray-400">{t("（你）", "(you)")}</span>}
                   </p>
                   <p className="text-xs text-gray-400 truncate">
-                    {identityLabel(m.identity)}{m.skills.length > 0 && ` · ${m.skills.map(skillLabel).join(" / ")}`} · {t("微信", "WeChat")} <span className="text-gray-600 font-medium">{m.wechat}</span>
+                    <span className={m.attendance === "full" ? "text-emerald-600 font-semibold" : ""}>{attendanceLabel(m.attendance)}</span> · {roleLabel(m.role)}{m.skills.length > 0 && ` · ${m.skills.map(skillLabel).join(" / ")}`} · {t("微信", "WeChat")} <span className="text-gray-600 font-medium">{m.wechat}</span>
                   </p>
                 </div>
               </div>
@@ -294,6 +327,13 @@ function TeamView({ state, busy, call }: { state: State; busy: boolean; call: Ca
                 <button disabled={busy} onClick={() => confirm(t(`确定把 ${m.name} 移出队伍？`, `Remove ${m.name} from the team?`)) && call("remove", { memberId: m.id })}
                   className="text-xs font-semibold text-gray-400 hover:text-red-600 shrink-0">{t("移出", "Remove")}</button>
               )}
+             </div>
+             {(m.intro || m.problem) && (
+               <div className="mt-2.5 pl-[52px] space-y-1.5 text-xs leading-relaxed">
+                 {m.intro && <p className="text-gray-600">{m.intro}</p>}
+                 {m.problem && <p className="text-indigo-900 rounded-lg bg-indigo-50/70 px-3 py-2"><span className="font-bold text-indigo-400">{t("想解决的问题：", "Problem: ")}</span>{m.problem}</p>}
+               </div>
+             )}
             </div>
           ))}
           {open > 0 && (

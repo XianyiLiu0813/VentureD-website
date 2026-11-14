@@ -1,17 +1,22 @@
-export const IDENTITY_GRADIENTS: Record<string, string> = {
-  student: "linear-gradient(135deg, #6366f1, #8b5cf6)",
-  developer: "linear-gradient(135deg, #0ea5e9, #6366f1)",
-  founder: "linear-gradient(135deg, #f97316, #ec4899)",
+export const ROLE_COLORS: Record<string, string> = { explorer: "#0ea5e9", builder: "#6366f1", storyteller: "#f97316" };
+
+const ROLE_GRADIENTS: Record<string, string> = {
+  explorer: "linear-gradient(135deg, #22d3ee, #0ea5e9)",
+  builder: "linear-gradient(135deg, #6366f1, #8b5cf6)",
+  storyteller: "linear-gradient(135deg, #f97316, #ec4899)",
 };
+const FALLBACK = "linear-gradient(135deg, #818cf8, #a78bfa)";
 
-export const IDENTITY_COLORS: Record<string, string> = { student: "#6366f1", developer: "#0ea5e9", founder: "#f97316" };
+export function roleColor(role: string | null | undefined) {
+  return (role && ROLE_COLORS[role]) || "#8b5cf6";
+}
 
-export function Avatar({ name, identity, size = 44 }: { name: string; identity: string; size?: number }) {
+export function Avatar({ name, role, size = 44 }: { name: string; role?: string | null; size?: number }) {
   const initial = (name.trim()[0] ?? "?").toUpperCase();
   return (
     <span
       className="inline-flex items-center justify-center rounded-full font-black text-white shrink-0 ring-2 ring-white"
-      style={{ width: size, height: size, fontSize: size * 0.42, background: IDENTITY_GRADIENTS[identity] ?? IDENTITY_GRADIENTS.student }}
+      style={{ width: size, height: size, fontSize: size * 0.42, background: (role && ROLE_GRADIENTS[role]) || FALLBACK }}
       aria-hidden="true"
     >
       {initial}

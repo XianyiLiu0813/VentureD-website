@@ -511,7 +511,7 @@ export default function ContactPage() {
 
               <div className="space-y-4">
                 {[
-                  { icon: "✉️", label: "Email", value: "hello@ventured-hackathon.com", sub: t("24h 内回复", "Reply within 24h") },
+                  { icon: "✉️", label: "Email", value: "zishenliu@gmail.com", sub: t("24h 内回复", "Reply within 24h") },
                   { icon: "💬", label: t("微信公众号", "WeChat"), value: "VentureDHackathon", sub: t("搜索公众号关注", "Search & follow") },
                   { icon: "📍", label: t("所在地", "Location"), value: t("中国 · 杭州", "Hangzhou, China"), sub: "" },
                 ].map((c, i) => (

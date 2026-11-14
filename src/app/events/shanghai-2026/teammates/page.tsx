@@ -2,12 +2,12 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
-import { IDENTITIES, SKILLS } from "@/lib/hackathon";
+import { ATTENDANCE, MIN_ONSITE, ROLES, SKILLS } from "@/lib/hackathon";
 import ParticipantShell, { inputClass, readSavedCode, saveCode } from "@/components/ParticipantShell";
-import { Avatar, EmptySlot, IDENTITY_COLORS } from "@/components/Avatar";
+import { Avatar, EmptySlot, roleColor } from "@/components/Avatar";
 
-type Person = { id: string; name: string; identity: string; major: string | null; skills: string[]; intro: string | null; hasTeam: boolean; canContact: boolean };
-type TeamCard = { id: string; name: string; lookingFor: string | null; leaderId: string; canContact: boolean; members: { name: string; identity: string; skills: string[] }[] };
+type Person = { id: string; name: string; role: string | null; crew: string | null; attendance: string | null; major: string | null; skills: string[]; intro: string | null; problem: string | null; canContact: boolean };
+type TeamCard = { id: string; name: string; lookingFor: string | null; leaderId: string; canContact: boolean; onsite: number; members: { name: string; role: string | null; attendance: string | null; skills: string[] }[] };
 type Data = { stats: { registered: number; teams: number }; people: Person[]; teams: TeamCard[] };
 type Target = { id: string; label: string };
 
@@ -16,24 +16,25 @@ export default function TeammatesPage() {
   const [data, setData] = useState<Data | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [tab, setTab] = useState<"people" | "teams">("people");
-  const [identity, setIdentity] = useState("");
+  const [role, setRole] = useState("");
   const [skill, setSkill] = useState("");
   const [target, setTarget] = useState<Target | null>(null);
 
-  const identityLabel = (v: string) => { const i = IDENTITIES.find((x) => x.value === v); return i ? t(i.zh, i.en) : v; };
+  const roleLabel = (v: string | null) => { const r = ROLES.find((x) => x.value === v); return r ? r.name : t("参赛者", "Participant"); };
   const skillLabel = (v: string) => { const s = SKILLS.find((x) => x.value === v); return s ? t(s.zh, s.en) : v; };
+  const attendanceLabel = (v: string) => { const a = ATTENDANCE.find((x) => x.value === v); return a ? t(a.zh, a.en) : v; };
 
   useEffect(() => {
     fetch("/api/square").then((r) => (r.ok ? r.json() : Promise.reject())).then(setData).catch(() => setLoadError(true));
   }, []);
 
   const people = useMemo(
-    () => (data?.people ?? []).filter((p) => (!identity || p.identity === identity) && (!skill || p.skills.includes(skill))),
-    [data, identity, skill]
+    () => (data?.people ?? []).filter((p) => (!role || p.role === role) && (!skill || p.skills.includes(skill))),
+    [data, role, skill]
   );
   const teams = useMemo(
-    () => (data?.teams ?? []).filter((tm) => (!identity || tm.members.some((m) => m.identity === identity)) && (!skill || tm.members.some((m) => m.skills.includes(skill)))),
-    [data, identity, skill]
+    () => (data?.teams ?? []).filter((tm) => (!role || tm.members.some((m) => m.role === role)) && (!skill || tm.members.some((m) => m.skills.includes(skill)))),
+    [data, role, skill]
   );
 
   const chip = (active: boolean) =>
@@ -42,7 +43,7 @@ export default function TeammatesPage() {
 
   return (
     <ParticipantShell wide title={t("找队友广场", "Find Teammates")}
-      subtitle={t("每队 1–3 人 · 先在这里认识彼此，再用队伍码组队", "Teams of 1–3 · Meet here, then team up with a team code")}>
+      subtitle={t(`每队最多 3 人，至少 ${MIN_ONSITE} 人全程线下 · 先在这里认识彼此，再用队伍码组队`, `Up to 3 per team, ${MIN_ONSITE}+ on-site full-time · Meet here, then team up`)}>
 
       <div className="rounded-3xl bg-white border border-indigo-50 shadow-2xl shadow-indigo-200/40 overflow-hidden mb-8">
         <div className="grid grid-cols-3 divide-x divide-indigo-50 border-b border-indigo-50">
@@ -77,10 +78,10 @@ export default function TeammatesPage() {
           </div>
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold text-gray-400 w-12 shrink-0">{t("身份", "Role")}</span>
-              <button className={chip(!identity)} style={chipStyle(!identity)} onClick={() => setIdentity("")}>{t("全部", "All")}</button>
-              {IDENTITIES.map((i) => (
-                <button key={i.value} className={chip(identity === i.value)} style={chipStyle(identity === i.value)} onClick={() => setIdentity(identity === i.value ? "" : i.value)}>{t(i.zh, i.en)}</button>
+              <span className="text-xs font-bold text-gray-400 w-12 shrink-0">{t("位置", "Seat")}</span>
+              <button className={chip(!role)} style={chipStyle(!role)} onClick={() => setRole("")}>{t("全部", "All")}</button>
+              {ROLES.map((r) => (
+                <button key={r.value} className={chip(role === r.value)} style={chipStyle(role === r.value)} onClick={() => setRole(role === r.value ? "" : r.value)}>{r.name} · {t(r.zh, r.en)}</button>
               ))}
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -102,23 +103,33 @@ export default function TeammatesPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {people.map((p) => (
               <div key={p.id} className="group relative rounded-2xl bg-white border border-gray-100 overflow-hidden flex flex-col hover:shadow-xl hover:-translate-y-1 hover:border-indigo-100 transition-all duration-300">
-                <div className="h-16" style={{ background: `linear-gradient(135deg, ${IDENTITY_COLORS[p.identity]}22, ${IDENTITY_COLORS[p.identity]}08)` }} />
+                <div className="h-16" style={{ background: `linear-gradient(135deg, ${roleColor(p.role)}22, ${roleColor(p.role)}08)` }} />
                 <div className="px-6 pb-6 -mt-8 flex flex-col flex-1">
                   <div className="flex items-end justify-between gap-3 mb-3">
-                    <Avatar name={p.name} identity={p.identity} size={60} />
-                    <span className="text-[11px] font-bold px-2.5 py-1 rounded-full mb-1" style={{ background: `${IDENTITY_COLORS[p.identity]}14`, color: IDENTITY_COLORS[p.identity] }}>
-                      {identityLabel(p.identity)}
+                    <Avatar name={p.name} role={p.role} size={60} />
+                    <span className="text-[11px] font-bold px-2.5 py-1 rounded-full mb-1" style={{ background: `${roleColor(p.role)}14`, color: roleColor(p.role) }}>
+                      {roleLabel(p.role)}
                     </span>
                   </div>
                   <p className="font-black text-[#0f0e2a] text-lg leading-tight">{p.name}</p>
                   {p.major && <p className="text-xs text-gray-400 mt-0.5">{p.major}</p>}
+                  {p.attendance && <AttendanceChip value={p.attendance} />}
                   {p.skills.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 mt-3">
                       {p.skills.map((s) => <span key={s} className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-600">{skillLabel(s)}</span>)}
                     </div>
                   )}
-                  <p className="text-sm text-gray-600 leading-relaxed flex-1 mt-3 mb-4">{p.intro || <span className="text-gray-300">{t("还没写自我介绍", "No intro yet")}</span>}</p>
-                  {p.hasTeam && <p className="text-[11px] text-gray-400 mb-3">{t("报名时表示已有队伍，可能还在补人", "Said they have a team — may still be adding members")}</p>}
+                  <p className="text-sm text-gray-600 leading-relaxed mt-3">{p.intro || <span className="text-gray-300">{t("还没写自我介绍", "No intro yet")}</span>}</p>
+                  <div className="flex-1 mt-3 mb-4">
+                    {p.problem && (
+                      <div className="rounded-xl px-4 py-3" style={{ background: "linear-gradient(135deg, #f5f3ff, #eef2ff)" }}>
+                        <p className="text-[10px] font-black tracking-widest text-indigo-400 uppercase mb-1">{t("想解决的问题", "Problem I want to solve")}</p>
+                        <p className="text-sm text-indigo-950 leading-relaxed line-clamp-5">{p.problem}</p>
+                      </div>
+                    )}
+                  </div>
+                  {p.crew === "duo" && <p className="text-[11px] text-gray-400 mb-3">{t("DUO · 已有两人，还缺一位", "DUO · two of them, looking for one more")}</p>}
+                  {p.crew === "full" && <p className="text-[11px] text-gray-400 mb-3">{t("FULL CREW · 报名时已是完整三人队", "FULL CREW · signed up as a full team")}</p>}
                   <ContactButton enabled={p.canContact} onClick={() => setTarget({ id: p.id, label: p.name })} />
                 </div>
               </div>
@@ -136,18 +147,23 @@ export default function TeammatesPage() {
                 <div className="p-6 flex flex-col flex-1">
                   <div className="flex items-start justify-between gap-3 mb-4">
                     <p className="font-black text-[#0f0e2a] text-lg leading-tight">{tm.name}</p>
-                    <span className="text-[11px] font-black px-2.5 py-1 rounded-full bg-orange-50 text-orange-600 shrink-0">
-                      {t(`缺 ${3 - tm.members.length} 人`, `${3 - tm.members.length} open`)}
-                    </span>
+                    <div className="flex flex-col items-end gap-1 shrink-0">
+                      <span className="text-[11px] font-black px-2.5 py-1 rounded-full bg-orange-50 text-orange-600">
+                        {t(`缺 ${3 - tm.members.length} 人`, `${3 - tm.members.length} open`)}
+                      </span>
+                      <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${tm.onsite >= MIN_ONSITE ? "bg-emerald-50 text-emerald-600" : "bg-amber-50 text-amber-700"}`}>
+                        {t(`线下 ${tm.onsite}/${MIN_ONSITE}`, `On-site ${tm.onsite}/${MIN_ONSITE}`)}
+                      </span>
+                    </div>
                   </div>
                   <div className="flex -space-x-2 mb-4">
-                    {tm.members.map((m, i) => <Avatar key={i} name={m.name} identity={m.identity} size={46} />)}
+                    {tm.members.map((m, i) => <Avatar key={i} name={m.name} role={m.role} size={46} />)}
                     {Array.from({ length: 3 - tm.members.length }, (_, i) => <EmptySlot key={`e${i}`} size={46} />)}
                   </div>
                   <div className="space-y-1.5 mb-4">
                     {tm.members.map((m, i) => (
                       <p key={i} className="text-xs text-gray-500">
-                        <span className="font-semibold text-gray-700">{m.name}</span> · {identityLabel(m.identity)}{m.skills.length > 0 && ` · ${m.skills.map(skillLabel).join(" / ")}`}
+                        <span className="font-semibold text-gray-700">{m.name}</span> · {roleLabel(m.role)}{m.attendance && ` · ${attendanceLabel(m.attendance)}`}{m.skills.length > 0 && ` · ${m.skills.map(skillLabel).join(" / ")}`}
                       </p>
                     ))}
                   </div>
@@ -165,6 +181,19 @@ export default function TeammatesPage() {
 
       {target && <ContactModal target={target} onClose={() => setTarget(null)} />}
     </ParticipantShell>
+  );
+}
+
+function AttendanceChip({ value }: { value: string }) {
+  const { t } = useLanguage();
+  const a = ATTENDANCE.find((x) => x.value === value);
+  if (!a) return null;
+  const full = value === "full";
+  return (
+    <span className={`self-start mt-2 inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full ${full ? "bg-emerald-50 text-emerald-700" : "bg-gray-100 text-gray-500"}`}>
+      <span className={`w-1.5 h-1.5 rounded-full ${full ? "bg-emerald-500" : "bg-gray-400"}`} />
+      {t(a.zh, a.en)}
+    </span>
   );
 }
 

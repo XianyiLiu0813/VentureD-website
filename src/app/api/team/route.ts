@@ -9,7 +9,7 @@ function text(value: unknown, max: number) {
   return String(value ?? "").trim().slice(0, max);
 }
 
-async function state(me: { id: string; name: string; code: string; identity: string }) {
+async function state(me: { id: string; name: string; code: string; identity: string; role: string | null; attendance: string | null }) {
   const teamId = await teamIdOf(me.id);
   return Response.json({ me, team: teamId ? await loadTeam(teamId) : null });
 }

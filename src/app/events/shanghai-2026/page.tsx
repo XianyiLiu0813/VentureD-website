@@ -205,6 +205,7 @@ export default function Shanghai2026Page() {
               </p>
               <div className="space-y-3">
                 {[
+                  t("每队最多 3 人，三天活动期间至少 2 人同时在上海线下参与", "Teams of up to 3, with at least 2 members on-site in Shanghai together for all three days"),
                   t("继承首届完善的运营体系与评审机制", "Inheriting the refined ops and judging system from Hangzhou"),
                   t("进一步国际化的参赛者构成", "Even more internationally diverse participant mix"),
                   t("接入上海本地创投与科技生态", "Connected to Shanghai's local VC and tech ecosystem"),

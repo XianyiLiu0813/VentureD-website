@@ -1,13 +1,13 @@
 "use client";
 import { useLanguage } from "@/context/LanguageContext";
-import { IDENTITIES } from "@/lib/hackathon";
-import { IDENTITY_COLORS } from "@/components/Avatar";
+import { ROLES } from "@/lib/hackathon";
+import { roleColor } from "@/components/Avatar";
 import { LightTrails } from "@/components/ShanghaiArt";
 
-export default function ParticipantTicket({ name, identity, code, notchColor = "#ffffff" }: { name: string; identity: string; code: string; notchColor?: string }) {
+export default function ParticipantTicket({ name, role, code, notchColor = "#ffffff" }: { name: string; role: string | null; code: string; notchColor?: string }) {
   const { t } = useLanguage();
-  const id = IDENTITIES.find((i) => i.value === identity);
-  const color = IDENTITY_COLORS[identity] ?? "#6366f1";
+  const seat = ROLES.find((r) => r.value === role);
+  const color = roleColor(role);
 
   return (
     <div className="relative w-full max-w-[360px] mx-auto rounded-[28px] overflow-hidden text-left"
@@ -16,13 +16,13 @@ export default function ParticipantTicket({ name, identity, code, notchColor = "
 
       <div className="relative px-7 pt-7 pb-6 min-h-[270px]">
         <div className="flex items-center justify-between">
-          <img src="/images/logo-transparent.png" alt="VentureD Hackathon" className="h-11 w-auto -ml-1" />
+          <img src="/images/logo-transparent.png" alt="VentureD Hackathon" className="h-8 w-auto" />
           <span className="text-[10px] font-black tracking-[0.2em] text-indigo-400">SHANGHAI 2026</span>
         </div>
         <p className="mt-9 text-[10px] font-black tracking-[0.3em] text-indigo-300 uppercase">Participant · {t("参赛证", "Badge")}</p>
         <p className="mt-2 font-black text-[#0f0e2a] leading-[1.05] break-words max-w-[200px]" style={{ fontSize: name.length > 8 ? "1.7rem" : "2.4rem" }}>{name}</p>
         <span className="inline-block mt-3 rounded-full px-3 py-1 text-xs font-bold text-white" style={{ background: color }}>
-          {id ? t(id.zh, id.en) : identity}
+          {seat ? `${seat.name} · ${t(seat.zh, seat.en)}` : "PARTICIPANT"}
         </span>
         <img src="/images/mascot/mascot-celebrate.png" alt="D-Dog" className="absolute right-3 bottom-0 h-40 w-auto drop-shadow-xl pointer-events-none" />
       </div>

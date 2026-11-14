@@ -1,15 +1,17 @@
-import { maskName, rows } from "@/lib/team";
+import { maskName, onsiteCount, rows } from "@/lib/team";
 
 export const dynamic = "force-dynamic";
 
 type PersonRow = {
   id: string;
   name: string;
-  identity: string;
+  role: string | null;
+  crew: string | null;
+  attendance: string | null;
   major: string | null;
   skills: string[];
   intro: string | null;
-  has_team: boolean;
+  problem: string | null;
   show_wechat: boolean;
   // one-to-one (registration_id is unique), so PostgREST returns an object or null
   team_members: { team_id: string } | null;
@@ -21,17 +23,17 @@ type TeamRow = {
   looking_for: string | null;
   leader_id: string;
   created_at: string;
-  team_members: { registrations: { id: string; name: string; identity: string; skills: string[]; show_wechat: boolean } }[];
+  team_members: { registrations: { id: string; name: string; role: string | null; attendance: string | null; skills: string[]; show_wechat: boolean } }[];
 };
 
 export async function GET() {
   const [registered, people, teams] = await Promise.all([
     rows<{ id: string }>("registrations?select=id"),
     rows<PersonRow>(
-      "registrations?show_in_square=eq.true&select=id,name,identity,major,skills,intro,has_team,show_wechat,team_members(team_id)&order=created_at.desc"
+      "registrations?show_in_square=eq.true&select=id,name,role,crew,attendance,major,skills,intro,problem,show_wechat,team_members(team_id)&order=created_at.desc"
     ),
     rows<TeamRow>(
-      "teams?select=id,name,looking_for,leader_id,created_at,team_members(registrations(id,name,identity,skills,show_wechat))&order=created_at.desc"
+      "teams?select=id,name,looking_for,leader_id,created_at,team_members(registrations(id,name,role,attendance,skills,show_wechat))&order=created_at.desc"
     ),
   ]);
 
@@ -42,11 +44,13 @@ export async function GET() {
       .map((p) => ({
         id: p.id,
         name: maskName(p.name),
-        identity: p.identity,
+        role: p.role,
+        crew: p.crew,
+        attendance: p.attendance,
         major: p.major,
         skills: p.skills,
         intro: p.intro,
-        hasTeam: p.has_team,
+        problem: p.problem,
         canContact: p.show_wechat,
       })),
     teams: teams
@@ -59,7 +63,8 @@ export async function GET() {
           lookingFor: t.looking_for,
           leaderId: t.leader_id,
           canContact: Boolean(leader?.show_wechat),
-          members: t.team_members.map((m) => ({ name: maskName(m.registrations.name), identity: m.registrations.identity, skills: m.registrations.skills })),
+          onsite: onsiteCount(t.team_members.map((m) => m.registrations)),
+          members: t.team_members.map((m) => ({ name: maskName(m.registrations.name), role: m.registrations.role, attendance: m.registrations.attendance, skills: m.registrations.skills })),
         };
       }),
   });
