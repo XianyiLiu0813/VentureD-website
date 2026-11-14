@@ -3,13 +3,18 @@ import { ATTENDANCE, CREWS, GOALS, MAX_GOALS, ROLES, SKILLS } from "@/lib/hackat
 import { getPhase } from "@/lib/settings";
 import { findRegistration, rows } from "@/lib/team";
 import { pick, pickMany, text } from "@/lib/validate";
+import { badCodeBlocked, recordBadCode, tooMany } from "@/lib/rateLimit";
 
 const EDITABLE = "name,major,role,crew,attendance,skills,goals,intro,problem,show_in_square,show_wechat";
 
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
-  const me = await findRegistration(body?.code);
-  if (!me) return Response.json({ error: "INVALID_CODE" }, { status: 404 });
+  const [me, blocked] = await Promise.all([findRegistration(body?.code), badCodeBlocked(req)]);
+  if (blocked) return tooMany();
+  if (!me) {
+    await recordBadCode(req);
+    return Response.json({ error: "INVALID_CODE" }, { status: 404 });
+  }
 
   if (body.action === "get") {
     const [profile] = await rows(`registrations?id=eq.${me.id}&select=${EDITABLE}`);

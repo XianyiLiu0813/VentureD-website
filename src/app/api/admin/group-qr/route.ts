@@ -1,10 +1,11 @@
 import { db, storage } from "@/lib/supabase";
-import { isAdmin } from "@/lib/admin";
+import { requireAdmin } from "@/lib/admin";
 
 const TYPES = ["image/png", "image/jpeg", "image/webp"];
 
 export async function POST(req: Request) {
-  if (!isAdmin(req)) return Response.json({ error: "UNAUTHORIZED" }, { status: 401 });
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
   const form = await req.formData().catch(() => null);
   const file = form?.get("file");
   if (!(file instanceof File) || !TYPES.includes(file.type)) return Response.json({ error: "INVALID_FILE" }, { status: 400 });

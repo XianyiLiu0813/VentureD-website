@@ -1,13 +1,12 @@
 import { db, signedDownloadUrl } from "@/lib/supabase";
-import { isAdmin } from "@/lib/admin";
-import { getPhase, setSetting } from "@/lib/settings";
+import { requireAdmin } from "@/lib/admin";
+import { clearSetting, getPhase, setSetting } from "@/lib/settings";
 import { UUID, rows } from "@/lib/team";
 import { text } from "@/lib/validate";
 
-const unauthorized = () => Response.json({ error: "UNAUTHORIZED" }, { status: 401 });
-
 export async function GET(req: Request) {
-  if (!isAdmin(req)) return unauthorized();
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
   const [phase, teams] = await Promise.all([
     getPhase(),
     rows(
@@ -18,18 +17,19 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  if (!isAdmin(req)) return unauthorized();
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
   const body = await req.json().catch(() => null);
   if (!body) return Response.json({ error: "INVALID" }, { status: 400 });
 
   if (body.action === "setting") {
     const key = String(body.key);
     if (key === "submissions_open" || key === "gallery_open") await setSetting(key, body.value === true);
-    else if (key === "submission_deadline") {
+    else if (key === "submission_deadline" || key === "team_lock_at") {
       const d = body.value ? new Date(String(body.value)) : null;
       if (d && isNaN(d.getTime())) return Response.json({ error: "INVALID_DATE" }, { status: 400 });
       if (d) await setSetting(key, d.toISOString());
-      else await db("settings?key=eq.submission_deadline", { method: "DELETE" });
+      else await clearSetting(key);
     } else return Response.json({ error: "INVALID" }, { status: 400 });
     return Response.json({ phase: await getPhase() });
   }

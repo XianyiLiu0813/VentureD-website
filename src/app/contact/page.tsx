@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 
 const partnerLogos = [
@@ -32,9 +33,10 @@ const partnerLogos = [
 
 export default function ContactPage() {
   const { t } = useLanguage();
-  const [form, setForm] = useState({ name: "", company: "", email: "", type: "", message: "" });
+  const [form, setForm] = useState({ name: "", company: "", email: "", wechat: "", type: "", message: "", website: "" });
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -42,14 +44,16 @@ export default function ContactPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError("");
+    if (!form.email.trim() && !form.wechat.trim()) return setError(t("请填写邮箱或微信号，至少一项", "Please give an email or a WeChat ID"));
     setSubmitting(true);
-    const res = await fetch("https://formspree.io/f/xoeadjra", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify(form),
-    });
+    const res = await fetch("/api/inquiry", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) }).catch(() => null);
+    const data = res ? await res.json().catch(() => ({})) : {};
     setSubmitting(false);
-    if (res.ok) setSubmitted(true);
+    if (res?.ok) setSubmitted(true);
+    else setError(data.error === "INVALID_EMAIL" ? t("邮箱格式不对", "That email doesn't look right")
+      : data.error === "RATE_LIMITED" ? t("提交太频繁了，请稍后再试", "Too many submissions — try again later")
+      : t("发送失败，请稍后再试，或直接发邮件到 zishenliu@gmail.com", "Couldn't send — try again, or email zishenliu@gmail.com"));
   };
 
   const valuePillars = [
@@ -572,12 +576,13 @@ export default function ContactPage() {
                     <button
                       className="px-7 py-3 rounded-full font-bold text-sm transition-all hover:-translate-y-0.5"
                       style={{ border: "2px solid rgba(99,102,241,0.30)", color: "#4338ca" }}
-                      onClick={() => { setSubmitted(false); setForm({ name: "", company: "", email: "", type: "", message: "" }); }}>
+                      onClick={() => { setSubmitted(false); setForm({ name: "", company: "", email: "", wechat: "", type: "", message: "", website: "" }); }}>
                       {t("发送新消息", "Send Another")}
                     </button>
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit} className="space-y-5">
+                    <input name="website" value={form.website} onChange={handleChange} className="hidden" tabIndex={-1} autoComplete="off" aria-hidden="true" />
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                       <div>
                         <label className="block text-gray-600 text-sm font-semibold mb-2">{t("姓名 *", "Name *")}</label>
@@ -593,10 +598,21 @@ export default function ContactPage() {
                       </div>
                     </div>
                     <div>
-                      <label className="block text-gray-600 text-sm font-semibold mb-2">{t("邮箱 *", "Email *")}</label>
-                      <input name="email" type="email" value={form.email} onChange={handleChange} required
-                        placeholder="your@email.com"
-                        className="w-full bg-[#f8f7ff] border border-indigo-100 rounded-xl px-4 py-3 text-[#0f0e2a] placeholder-gray-400 focus:outline-none focus:border-[#6366f1] transition-colors text-sm" />
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                          <label className="block text-gray-600 text-sm font-semibold mb-2">{t("邮箱", "Email")}</label>
+                          <input name="email" type="email" value={form.email} onChange={handleChange}
+                            placeholder="your@email.com"
+                            className="w-full bg-[#f8f7ff] border border-indigo-100 rounded-xl px-4 py-3 text-[#0f0e2a] placeholder-gray-400 focus:outline-none focus:border-[#6366f1] transition-colors text-sm" />
+                        </div>
+                        <div>
+                          <label className="block text-gray-600 text-sm font-semibold mb-2">{t("微信号", "WeChat ID")}</label>
+                          <input name="wechat" value={form.wechat} onChange={handleChange}
+                            placeholder={t("方便我们加你", "So we can add you")}
+                            className="w-full bg-[#f8f7ff] border border-indigo-100 rounded-xl px-4 py-3 text-[#0f0e2a] placeholder-gray-400 focus:outline-none focus:border-[#6366f1] transition-colors text-sm" />
+                        </div>
+                      </div>
+                      <p className="text-xs text-gray-400 mt-2">{t("邮箱和微信至少填一项 *", "Email or WeChat — at least one *")}</p>
                     </div>
                     <div>
                       <label className="block text-gray-600 text-sm font-semibold mb-2">{t("合作类型", "Partnership Type")}</label>
@@ -618,6 +634,8 @@ export default function ContactPage() {
                         placeholder={t("简单介绍你的合作想法或需求...", "Briefly describe your partnership idea or needs...")}
                         className="w-full bg-[#f8f7ff] border border-indigo-100 rounded-xl px-4 py-3 text-[#0f0e2a] placeholder-gray-400 focus:outline-none focus:border-[#6366f1] transition-colors resize-none text-sm" />
                     </div>
+                    {error && <p className="rounded-xl bg-red-50 border border-red-100 px-4 py-3 text-sm text-red-700">{error}</p>}
+                    <p className="text-xs text-gray-400">{t("提交即表示你同意我们按照", "By sending you agree to our")} <Link href="/privacy" className="text-indigo-500 font-semibold">{t("《隐私说明》", "Privacy Notice")}</Link>{t("处理你的联系信息。", ".")}</p>
                     <button type="submit" disabled={submitting}
                       className="w-full py-4 rounded-full text-white font-bold text-base shadow-lg hover:opacity-90 hover:-translate-y-0.5 transition-all disabled:opacity-60"
                       style={{ background: "linear-gradient(135deg, #6366f1, #8b5cf6)", boxShadow: "0 8px 32px rgba(99,102,241,0.30)" }}>

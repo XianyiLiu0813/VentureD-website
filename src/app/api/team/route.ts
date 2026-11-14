@@ -1,6 +1,7 @@
 import { db } from "@/lib/supabase";
 import { makeCode, normalizeCode } from "@/lib/codes";
-import { getPhase } from "@/lib/settings";
+import { type Phase, getPhase } from "@/lib/settings";
+import { badCodeBlocked, recordBadCode, tooMany } from "@/lib/rateLimit";
 import { UUID, findRegistration, loadTeam, rows, teamIdOf } from "@/lib/team";
 
 const fail = (error: string, status = 400) => Response.json({ error }, { status });
@@ -9,21 +10,31 @@ function text(value: unknown, max: number) {
   return String(value ?? "").trim().slice(0, max);
 }
 
-async function state(me: { id: string; name: string; code: string; identity: string; role: string | null; attendance: string | null }) {
+type Me = { id: string; name: string; code: string; identity: string; role: string | null; attendance: string | null };
+
+async function state(me: Me, phase: Phase) {
   const teamId = await teamIdOf(me.id);
-  return Response.json({ me, team: teamId ? await loadTeam(teamId) : null });
+  const team = teamId ? await loadTeam(teamId) : null;
+  const hasSubmission = team ? (await rows(`submissions?team_id=eq.${team.id}&select=team_id`)).length > 0 : false;
+  return Response.json({ me, team: team && { ...team, hasSubmission }, teamsLocked: phase.teamsLocked, teamLockAt: phase.teamLockAt });
 }
 
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
   if (!body) return fail("INVALID");
 
-  const me = await findRegistration(body.code);
-  if (!me) return fail("INVALID_CODE", 404);
+  const [me, blocked, phase] = await Promise.all([findRegistration(body.code), badCodeBlocked(req), getPhase()]);
+  if (blocked) return tooMany();
+  if (!me) {
+    await recordBadCode(req);
+    return fail("INVALID_CODE", 404);
+  }
 
   const action = String(body.action);
-  if (action === "me") return state(me);
-  if ((await getPhase()).closed) return fail("LOCKED", 403);
+  if (action === "me") return state(me, phase);
+  if (phase.closed) return fail("LOCKED", 403);
+  // After the lock only cosmetic edits remain; membership changes go through organizers.
+  if (phase.teamsLocked && action !== "update") return fail("TEAM_LOCKED", 403);
 
   const teamId = await teamIdOf(me.id);
 
@@ -47,7 +58,7 @@ export async function POST(req: Request) {
       await db(`teams?id=eq.${created.id}`, { method: "DELETE" });
       return fail(res.status === 409 ? "ALREADY_IN_TEAM" : "SERVER", res.status === 409 ? 409 : 500);
     }
-    return state(me);
+    return state(me, phase);
   }
 
   if (action === "join") {
@@ -63,7 +74,7 @@ export async function POST(req: Request) {
       if (res.status === 409) return fail("ALREADY_IN_TEAM", 409);
       return fail("SERVER", 500);
     }
-    return state(me);
+    return state(me, phase);
   }
 
   if (!teamId) return fail("NOT_IN_TEAM", 409);
@@ -80,7 +91,7 @@ export async function POST(req: Request) {
       body: JSON.stringify({ name, looking_for: text(body.lookingFor, 120) || null }),
     });
     if (!res.ok) return fail("SERVER", 500);
-    return state(me);
+    return state(me, phase);
   }
 
   if (action === "remove") {
@@ -89,15 +100,17 @@ export async function POST(req: Request) {
     if (!UUID.test(memberId) || memberId === me.id || !team.members.some((m) => m.id === memberId)) return fail("INVALID");
     const res = await db(`team_members?team_id=eq.${team.id}&registration_id=eq.${memberId}`, { method: "DELETE" });
     if (!res.ok) return fail("SERVER", 500);
-    return state(me);
+    return state(me, phase);
   }
 
   if (action === "leave") {
     const others = team.members.filter((m) => m.id !== me.id);
     if (others.length === 0) {
+      const [submission] = await rows(`submissions?team_id=eq.${team.id}&select=team_id`);
+      if (submission) return fail("TEAM_HAS_SUBMISSION", 409);
       const res = await db(`teams?id=eq.${team.id}`, { method: "DELETE" });
       if (!res.ok) return fail("SERVER", 500);
-      return state(me);
+      return state(me, phase);
     }
     if (isLeader) {
       const res = await db(`teams?id=eq.${team.id}`, { method: "PATCH", body: JSON.stringify({ leader_id: others[0].id }) });
@@ -105,7 +118,7 @@ export async function POST(req: Request) {
     }
     const res = await db(`team_members?team_id=eq.${team.id}&registration_id=eq.${me.id}`, { method: "DELETE" });
     if (!res.ok) return fail("SERVER", 500);
-    return state(me);
+    return state(me, phase);
   }
 
   return fail("INVALID");

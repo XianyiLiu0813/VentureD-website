@@ -67,6 +67,7 @@ export const MAX_GOALS = 3;
 export const ORGANIZER_WECHAT = { name: "Andy", id: "lzs_andy" };
 
 export const EVENT_START = new Date("2026-12-25T00:00:00+08:00");
+export const TEAM_LOCK = new Date("2026-12-25T14:00:00+08:00");
 export const SUBMISSION_DEADLINE = new Date("2026-12-27T12:00:00+08:00");
 
 export function isStudent(identity: string) {

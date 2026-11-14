@@ -51,7 +51,8 @@ export default function Footer() {
             </h4>
             <ul className="space-y-2.5 text-sm text-gray-300">
               <li><Link href="/contact" className="hover:text-white transition-colors">{t("企业合作", "Corporate Partnership")}</Link></li>
-              <li><Link href="/contact" className="hover:text-white transition-colors">{t("社群加入", "Join Community")}</Link></li>
+              <li><Link href="/events/shanghai-2026/register" className="hover:text-white transition-colors">{t("报名上海站", "Register")}</Link></li>
+              <li><Link href="/privacy" className="hover:text-white transition-colors">{t("隐私说明", "Privacy")}</Link></li>
             </ul>
           </div>
 

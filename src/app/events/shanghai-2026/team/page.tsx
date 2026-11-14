@@ -10,9 +10,9 @@ import ProfileEditor from "@/components/ProfileEditor";
 import { Avatar, EmptySlot } from "@/components/Avatar";
 
 type Member = { id: string; name: string; role: string | null; attendance: string | null; skills: string[]; wechat: string; intro: string | null; problem: string | null; isLeader: boolean };
-type Team = { id: string; code: string; name: string; lookingFor: string | null; leaderId: string; members: Member[] };
+type Team = { id: string; code: string; name: string; lookingFor: string | null; leaderId: string; members: Member[]; hasSubmission?: boolean };
 type Me = { id: string; name: string; code: string; role: string | null; attendance: string | null };
-type State = { me: Me; team: Team | null };
+type State = { me: Me; team: Team | null; teamsLocked?: boolean; teamLockAt?: string };
 
 const primaryBtn = "rounded-full px-6 py-3 text-sm font-bold text-white transition-all hover:opacity-90 disabled:opacity-60";
 const primaryStyle = { background: "linear-gradient(135deg, #6366f1, #8b5cf6)" };
@@ -36,6 +36,9 @@ export default function TeamPage() {
     NOT_LEADER: t("只有队长可以这样操作", "Only the team leader can do that"),
     MISSING_FIELDS: t("请填写队伍名称", "Please enter a team name"),
     LOCKED: t("作品提交已截止，队伍不能再修改", "Submissions have closed — teams can no longer change"),
+    TEAM_LOCKED: t("组队已锁定。如需调整队伍，请在参赛群联系工作人员。", "Teams are locked. Ask the organizers in the WeChat group to change your team."),
+    TEAM_HAS_SUBMISSION: t("你的队伍已经提交了作品，最后一位成员不能退出（否则作品会被删除）。如需调整请联系工作人员。", "Your team has a submission, so the last member can't leave (it would be deleted). Ask the organizers."),
+    RATE_LIMITED: t("尝试次数太多，请 10 分钟后再试", "Too many attempts — try again in 10 minutes"),
   };
 
   async function call(action: string, extra: Record<string, unknown> = {}, codeOverride?: string) {
@@ -107,7 +110,8 @@ export default function TeamPage() {
                   <p className="text-xs text-amber-800/80 mt-0.5">{t("你报名时还没有这两项。补充后队伍才能正确统计线下人数 → 点这里修改", "These weren't on the form when you registered. Add them so your team's on-site count is right → edit")}</p>
                 </button>
               )}
-              {state.team ? <TeamView state={state} busy={busy} call={call} /> : <NoTeam busy={busy} call={call} />}
+              <LockNotice locked={!!state.teamsLocked} at={state.teamLockAt} />
+              {state.team ? <TeamView state={state} busy={busy} call={call} /> : <NoTeam busy={busy} call={call} locked={!!state.teamsLocked} />}
             </div>
           </div>
           <div className="mt-5"><JoinGroupCard /></div>
@@ -193,11 +197,36 @@ function CodeEntry({ code, setCode, busy, error, onSubmit }: { code: string; set
 
 type Call = (action: string, extra?: Record<string, unknown>) => Promise<boolean>;
 
-function NoTeam({ busy, call }: { busy: boolean; call: Call }) {
+function LockNotice({ locked, at }: { locked: boolean; at?: string }) {
+  const { t } = useLanguage();
+  if (!at) return null;
+  const when = new Date(at).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
+  return (
+    <p className={`mb-6 rounded-xl px-4 py-3 text-xs leading-relaxed ${locked ? "bg-gray-100 text-gray-700" : "bg-indigo-50 text-indigo-800"}`}>
+      {locked
+        ? t(`组队已于 ${when} 锁定。如需调整队伍，请在参赛群联系工作人员。`, `Teams locked at ${when} (Beijing). Ask the organizers in the WeChat group for changes.`)
+        : t(`组队将于 ${when}（北京时间）锁定，锁定前可以自由建队、加入和退出；之后如需调整请联系工作人员。`, `Teams lock at ${when} (Beijing). Until then you can freely create, join and leave; after that, ask the organizers.`)}
+    </p>
+  );
+}
+
+function NoTeam({ busy, call, locked }: { busy: boolean; call: Call; locked: boolean }) {
   const { t } = useLanguage();
   const [name, setName] = useState("");
   const [lookingFor, setLookingFor] = useState("");
   const [teamCode, setTeamCode] = useState("");
+
+  if (locked) {
+    return (
+      <div className="flex items-center gap-5">
+        <img src="/images/mascot/mascot-boba.png" alt="D-Dog" className="h-24 w-auto drop-shadow-lg shrink-0" />
+        <div>
+          <p className="font-black text-xl text-[#0f0e2a]">{t("你还没有队伍", "You're not in a team")}</p>
+          <p className="text-sm text-gray-500 mt-1 leading-relaxed">{t("组队已经锁定。请在参赛群联系工作人员，我们会帮你安排队伍。", "Teams are locked. Contact the organizers in the WeChat group and we'll place you in a team.")}</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -323,7 +352,7 @@ function TeamView({ state, busy, call }: { state: State; busy: boolean; call: Ca
                   </p>
                 </div>
               </div>
-              {isLeader && m.id !== state.me.id && (
+              {isLeader && m.id !== state.me.id && !state.teamsLocked && (
                 <button disabled={busy} onClick={() => confirm(t(`确定把 ${m.name} 移出队伍？`, `Remove ${m.name} from the team?`)) && call("remove", { memberId: m.id })}
                   className="text-xs font-semibold text-gray-400 hover:text-red-600 shrink-0">{t("移出", "Remove")}</button>
               )}
@@ -347,6 +376,7 @@ function TeamView({ state, busy, call }: { state: State; busy: boolean; call: Ca
         </div>
       </div>
 
+      {!state.teamsLocked && !(team.members.length === 1 && team.hasSubmission) && (
       <div className="pt-5 border-t border-gray-100 flex justify-end">
         <button disabled={busy}
           onClick={() => confirm(team.members.length === 1
@@ -357,6 +387,7 @@ function TeamView({ state, busy, call }: { state: State; busy: boolean; call: Ca
           {t("退出队伍", "Leave team")}
         </button>
       </div>
+      )}
     </div>
   );
 }

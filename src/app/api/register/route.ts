@@ -2,8 +2,10 @@ import { db } from "@/lib/supabase";
 import { makeCode } from "@/lib/codes";
 import { ATTENDANCE, CREWS, GOALS, IDENTITIES, MAX_GOALS, ROLES, SKILLS } from "@/lib/hackathon";
 import { pick, pickMany, text } from "@/lib/validate";
+import { overLimit, tooMany } from "@/lib/rateLimit";
 
 export async function POST(req: Request) {
+  if (await overLimit(req, "register", 20, 600)) return tooMany();
   const body = await req.json().catch(() => null);
   if (!body || body.website) return Response.json({ error: "INVALID" }, { status: 400 });
 

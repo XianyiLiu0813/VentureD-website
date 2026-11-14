@@ -11,6 +11,11 @@ const nextConfig: NextConfig = {
         destination: "/events/hangzhou-2026",
         permanent: false,
       },
+      {
+        source: "/community",
+        destination: "/",
+        permanent: true,
+      },
     ];
   },
 };

@@ -1,6 +1,8 @@
 "use client";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import SubmissionsPanel from "@/components/admin/SubmissionsPanel";
+import TeamsPanel, { type AdminTeam } from "@/components/admin/TeamsPanel";
+import InquiriesPanel from "@/components/admin/InquiriesPanel";
 import { ATTENDANCE, CREWS, GOALS, IDENTITIES, MIN_ONSITE, ROLES, SKILLS } from "@/lib/hackathon";
 
 type Registration = {
@@ -25,14 +27,6 @@ type Registration = {
   created_at: string;
 };
 
-type AdminTeam = {
-  code: string;
-  name: string;
-  looking_for: string | null;
-  leader_id: string;
-  created_at: string;
-  team_members: { joined_at: string; registrations: { id: string; code: string; name: string; wechat: string; phone: string; role: string | null; attendance: string | null } }[];
-};
 
 const label = (list: readonly { value: string; zh: string }[], v: string | null) => list.find((x) => x.value === v)?.zh ?? v ?? "";
 const labels = (list: readonly { value: string; zh: string }[], vs: string[]) => vs.map((v) => label(list, v)).join("、");
@@ -42,7 +36,7 @@ const attendanceName = (v: string | null) => ATTENDANCE.find((a) => a.value === 
 const identityText = (r: Registration) => (r.identity === "other" && r.identity_other ? `其他：${r.identity_other}` : label(IDENTITIES, r.identity));
 const time = (iso: string) => new Date(iso).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", hour12: false });
 
-type Tab = "registrations" | "teams" | "submissions" | "qr";
+type Tab = "registrations" | "teams" | "submissions" | "inquiries" | "qr";
 
 export default function AdminPage() {
   const [password, setPassword] = useState("");
@@ -57,6 +51,10 @@ export default function AdminPage() {
     setError("");
     const headers = { "x-admin-password": pw };
     const [res, teamRes] = await Promise.all([fetch("/api/admin/registrations", { headers }), fetch("/api/admin/teams", { headers })]);
+    if (res.status === 429) {
+      setError("密码错误次数太多，这个网络已被暂时锁定 15 分钟");
+      return;
+    }
     if (res.status === 401) {
       setError("密码不对");
       sessionStorage.removeItem("vd-admin");
@@ -85,6 +83,14 @@ export default function AdminPage() {
     if (!q) return rows;
     return rows.filter((r) => [r.name, r.wechat, r.phone, r.code, r.organization].some((f) => f.toLowerCase().includes(q)));
   }, [rows, query]);
+
+  async function deleteRegistration(r: Registration) {
+    if (!confirm(`确定删除「${r.name}」（${r.code}）的报名？\n\n删除后无法恢复。如果 TA 在队伍里，会被移出；如果是队长，队长会交给下一位队员。`)) return;
+    const res = await fetch("/api/admin/manage", { method: "POST", headers: { "x-admin-password": password, "Content-Type": "application/json" }, body: JSON.stringify({ action: "delete_registration", code: r.code }) });
+    const d = await res.json().catch(() => ({}));
+    if (res.ok) load(password);
+    else alert(d.error === "TEAM_HAS_SUBMISSION" ? `TA 是「${d.team}」唯一的成员，并且这个队伍已经提交了作品。请先在「队伍」里解散该队伍。` : "删除失败，请重试");
+  }
 
   function exportCsv() {
     if (!rows) return;
@@ -124,13 +130,17 @@ export default function AdminPage() {
     <div className="bg-[#faf9ff] min-h-screen px-5 py-10">
       <div className="max-w-7xl mx-auto">
         <div className="inline-flex rounded-full bg-indigo-50 p-1 mb-6">
-          {([["registrations", `报名名单 ${rows.length}`], ["teams", `队伍 ${teams.length}`], ["submissions", "作品"], ["qr", "进群二维码"]] as const).map(([key, text]) => (
+          {([["registrations", `报名名单 ${rows.length}`], ["teams", `队伍 ${teams.length}`], ["submissions", "作品"], ["inquiries", "合作留言"], ["qr", "进群二维码"]] as const).map(([key, text]) => (
             <button key={key} onClick={() => setTab(key)}
               className={`rounded-full px-5 py-2 text-sm font-bold transition-all ${tab === key ? "bg-white text-indigo-700 shadow" : "text-indigo-400"}`}>{text}</button>
           ))}
         </div>
 
-        {tab === "teams" && <TeamsTable teams={teams} registrations={rows} />}
+        {tab === "teams" && (
+          <TeamsPanel teams={teams} password={password} onChanged={() => load(password)}
+            unassigned={rows.filter((r) => !teams.some((t) => t.team_members.some((m) => m.registrations.code === r.code))).length} />
+        )}
+        {tab === "inquiries" && <InquiriesPanel password={password} />}
         {tab === "qr" && <GroupQr password={password} />}
         {tab === "submissions" && <SubmissionsPanel password={password} />}
 
@@ -190,6 +200,7 @@ export default function AdminPage() {
                           <p><b className="text-gray-800">想解决的问题：</b>{r.problem || "—"}</p>
                           <p><b className="text-gray-800">自我介绍：</b>{r.intro || "—"}</p>
                           <p><b className="text-gray-800">找队友广场：</b>{r.show_in_square ? `显示${r.show_wechat ? "，公开微信" : "，不公开微信"}` : "不显示"}</p>
+                          <button onClick={() => deleteRegistration(r)} className="mt-2 rounded-full border border-red-200 px-4 py-1.5 text-xs font-bold text-red-600 hover:bg-red-50">删除这条报名</button>
                         </td>
                       </tr>
                     )}
@@ -253,48 +264,5 @@ function GroupQr({ password }: { password: string }) {
         </form>
       </div>
     </div>
-  );
-}
-
-function TeamsTable({ teams, registrations }: { teams: AdminTeam[]; registrations: Registration[] }) {
-  const inTeam = new Set(teams.flatMap((t) => t.team_members.map((m) => m.registrations.code)));
-  const solo = registrations.filter((r) => !inTeam.has(r.code)).length;
-  const sizes = [1, 2, 3].map((n) => teams.filter((t) => t.team_members.length === n).length);
-  const onsite = (t: AdminTeam) => t.team_members.filter((m) => m.registrations.attendance === "full").length;
-  const short = teams.filter((t) => onsite(t) < MIN_ONSITE).length;
-
-  return (
-    <>
-      <div className="mb-6">
-        <h1 className="font-black text-2xl text-[#0f0e2a]">队伍</h1>
-        <p className="text-sm text-gray-500 mt-1">
-          共 <span className="font-bold text-indigo-600">{teams.length}</span> 队
-          <span className="ml-3">1 人 {sizes[0]}</span><span className="ml-3">2 人 {sizes[1]}</span><span className="ml-3">3 人 {sizes[2]}</span>
-          <span className="ml-3">尚未组队 {solo} 人</span>
-          {short > 0 && <span className="ml-3 text-red-600 font-semibold">线下不足 {MIN_ONSITE} 人：{short} 队</span>}
-        </p>
-      </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-        {teams.map((t) => (
-          <div key={t.code} className={`rounded-2xl bg-white border p-5 ${onsite(t) < MIN_ONSITE ? "border-red-200" : "border-gray-100"}`}>
-            <div className="flex items-start justify-between gap-3 mb-1">
-              <p className="font-black text-[#0f0e2a]">{t.name}</p>
-              <span className="font-mono text-xs font-bold text-indigo-500">{t.code}</span>
-            </div>
-            <p className="text-xs text-gray-400 mb-3"><span className={onsite(t) < MIN_ONSITE ? "text-red-600 font-bold" : "text-emerald-600 font-bold"}>线下 {onsite(t)}/{MIN_ONSITE}</span> · {t.team_members.length}/3 · 创建于 {time(t.created_at)}{t.looking_for && ` · 在找：${t.looking_for}`}</p>
-            <div className="space-y-1.5">
-              {[...t.team_members].sort((a, b) => a.joined_at.localeCompare(b.joined_at)).map(({ registrations: m }) => (
-                <div key={m.id} className="text-sm flex flex-wrap gap-x-2">
-                  <span className="font-semibold">{m.name}</span>
-                  {m.id === t.leader_id && <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-orange-100 text-orange-600 self-center">队长</span>}
-                  <span className="text-xs text-gray-400 self-center">{roleName(m.role)} · {attendanceName(m.attendance)} · 微信 {m.wechat} · {m.code}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-        {teams.length === 0 && <p className="text-sm text-gray-400">还没有队伍</p>}
-      </div>
-    </>
   );
 }

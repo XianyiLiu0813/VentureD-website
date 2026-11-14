@@ -281,7 +281,7 @@ export default function SubmitPage() {
               t("项目名称和一句话介绍", "Project name and one-line tagline"),
               t("项目介绍：解决什么问题、为谁解决、怎么做到的、完成到什么程度", "Description: the problem, who it's for, how it works, how far you got"),
               t("一张封面图（建议 16:9 横图）", "A cover image (16:9 landscape works best)"),
-              t("Demo 视频链接（B 站 / YouTube / 网盘均可）或演示文稿 PDF（不超过 20MB）", "A demo video link (Bilibili / YouTube / cloud drive) or a slide deck PDF (max 20MB)"),
+              t("Demo 视频链接（请用 B 站、腾讯视频或国内网盘，YouTube 在国内打不开）或演示文稿 PDF（不超过 20MB）", "A demo video link (Bilibili, Tencent Video or a China-accessible drive — YouTube is blocked in China) or a slide deck PDF (max 20MB)"),
               t("选填：在线体验链接、代码仓库", "Optional: live demo link, code repository"),
             ].map((x) => <li key={x} className="flex gap-2.5"><span className="text-indigo-400">◆</span>{x}</li>)}
           </ul>
@@ -308,6 +308,22 @@ export default function SubmitPage() {
               </p>
             )}
           </div>
+
+          <details className="group rounded-2xl bg-white border border-orange-100 shadow-sm overflow-hidden" open={status !== "submitted"}>
+            <summary className="cursor-pointer list-none px-6 py-4 flex items-center justify-between gap-3">
+              <span className="font-black text-[#0f0e2a]">📌 {t("提交须知", "Before you submit")}</span>
+              <span className="text-xs text-gray-400 group-open:hidden">{t("展开", "Show")}</span>
+              <span className="text-xs text-gray-400 hidden group-open:inline">{t("收起", "Hide")}</span>
+            </summary>
+            <ul className="px-6 pb-5 space-y-2.5 text-sm text-gray-700 leading-relaxed">
+              <li><b>{t("尽早提交一版：", "Submit early: ")}</b>{t(`建议在 ${deadlineText} 截止前至少 1 小时先「正式提交」一次，之后到截止前都还能继续修改。截止前现场网络会非常拥堵，最后几分钟可能传不上去。`, `submit at least an hour before the ${deadlineText} deadline — you can keep editing afterwards. The venue network gets very busy at the end.`)}</li>
+              <li><b>{t("Demo 视频：", "Demo video: ")}</b>{t("请上传到 B 站、腾讯视频或国内网盘后填链接。YouTube、Google Drive 在国内打不开，评委可能看不到。", "upload to Bilibili, Tencent Video or a China-accessible drive. YouTube and Google Drive don't open in mainland China, so judges may not see them.")}</li>
+              <li><b>{t("演示文稿：", "Slide deck: ")}</b>{t("直接上传 PDF 最稳妥。用链接的话，请用腾讯文档、飞书或金山文档，并把权限设为「任何人可查看」。", "uploading a PDF is safest. If you use a link, use Tencent Docs, Feishu or Kingsoft Docs and set it to “anyone can view”.")}</li>
+              <li><b>{t("网络不好时：", "On a shaky connection: ")}</b>{t("PDF 传不上去，可以先传到网盘再填链接；视频不要直接上传到这里，只填链接。", "if the PDF won't upload, put it on a cloud drive and paste the link. Never upload videos here — links only.")}</li>
+              <li><b>{t("截止时间：", "Deadline: ")}</b>{t(`以服务器的北京时间为准，${deadlineText} 一到自动锁定，之后无法再修改。`, `server time (Beijing) is final — at ${deadlineText} submissions lock automatically.`)}</li>
+              <li><b>{t("提交后：", "After submitting: ")}</b>{t("让队友刷新自己的「提交作品」页面，确认看到的是最新版本。", "ask a teammate to refresh their Submit page and confirm they see the latest version.")}</li>
+            </ul>
+          </details>
 
           {restored && (
             <p className="rounded-2xl bg-indigo-50 border border-indigo-100 px-5 py-3 text-sm text-indigo-900">
@@ -370,7 +386,7 @@ export default function SubmitPage() {
               <div className="rounded-2xl border border-gray-100 p-5 space-y-5">
                 <p className="text-sm font-bold text-[#0f0e2a]">{t("Demo 视频和演示文稿", "Demo video and deck")}<span className="text-orange-500 ml-0.5">*</span>
                   <span className="ml-2 text-xs font-semibold text-gray-400">{t("至少提供一项", "At least one")}</span></p>
-                <Field label={t("Demo 视频链接", "Demo video link")} hint={t("B 站 / YouTube / 网盘", "Bilibili / YouTube / cloud drive")}>
+                <Field label={t("Demo 视频链接", "Demo video link")} hint={t("B 站 / 腾讯视频 / 国内网盘", "Bilibili / Tencent Video / China-accessible drive")}>
                   <input className={inputClass} type="url" maxLength={300} value={form.video_url} onChange={(e) => update("video_url", e.target.value)} placeholder="https://" />
                 </Field>
                 <Field label={t("演示文稿", "Slide deck")} hint={t("上传 PDF（≤20MB）或填链接", "Upload a PDF (≤20MB) or paste a link")}>
@@ -388,7 +404,7 @@ export default function SubmitPage() {
                       {form.deck_path && !locked && <button type="button" onClick={() => update("deck_path", "")} className="text-xs text-gray-400 hover:text-red-600">{t("移除", "Remove")}</button>}
                     </div>
                     {busy === "deck" && <div className="h-1.5 rounded-full bg-indigo-50 overflow-hidden"><div className="h-full bg-indigo-500 transition-all" style={{ width: `${deckProgress * 100}%` }} /></div>}
-                    <input className={inputClass} type="url" maxLength={300} value={form.deck_url} onChange={(e) => update("deck_url", e.target.value)} placeholder={t("或填写链接：腾讯文档 / 飞书 / Google Slides…", "Or a link: Tencent Docs / Feishu / Google Slides…")} />
+                    <input className={inputClass} type="url" maxLength={300} value={form.deck_url} onChange={(e) => update("deck_url", e.target.value)} placeholder={t("或填写链接：腾讯文档 / 飞书 / 金山文档（设为任何人可查看）", "Or a link: Tencent Docs / Feishu / Kingsoft Docs (anyone can view)")} />
                   </div>
                 </Field>
               </div>

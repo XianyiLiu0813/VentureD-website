@@ -1,6 +1,8 @@
 import { rows } from "@/lib/team";
+import { overLimit, tooMany } from "@/lib/rateLimit";
 
 export async function POST(req: Request) {
+  if (await overLimit(req, "recover", 10, 600)) return tooMany();
   const body = await req.json().catch(() => null);
   const phone = String(body?.phone ?? "").trim().replace(/[\s()-]/g, "");
   const wechat = String(body?.wechat ?? "").trim().toLowerCase();

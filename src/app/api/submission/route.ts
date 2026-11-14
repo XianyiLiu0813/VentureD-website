@@ -4,6 +4,7 @@ import { getPhase } from "@/lib/settings";
 import { onsiteCount } from "@/lib/team";
 import { SUBMISSION_COLUMNS, type Submission, coverUrl, loadContext, loadSubmission, missingForSubmit } from "@/lib/submission";
 import { pick, text } from "@/lib/validate";
+import { badCodeBlocked, recordBadCode, tooMany } from "@/lib/rateLimit";
 
 const fail = (error: string, status = 400, extra: Record<string, unknown> = {}) => Response.json({ error, ...extra }, { status });
 const withCover = (s: Submission | null) => s && { ...s, cover_url: coverUrl(s.cover_path) };
@@ -32,8 +33,12 @@ function cleanFields(body: Record<string, unknown>, teamId: string) {
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
   if (!body) return fail("INVALID");
-  const [ctx, phase] = await Promise.all([loadContext(body.code), getPhase()]);
-  if (!ctx) return fail("INVALID_CODE", 404);
+  const [ctx, phase, blocked] = await Promise.all([loadContext(body.code), getPhase(), badCodeBlocked(req)]);
+  if (blocked) return tooMany();
+  if (!ctx) {
+    await recordBadCode(req);
+    return fail("INVALID_CODE", 404);
+  }
   if (!ctx.team) return fail("NOT_IN_TEAM", 409);
   const { me, team } = ctx;
 

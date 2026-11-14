@@ -1,13 +1,18 @@
 import { storage } from "@/lib/supabase";
 import { getPhase } from "@/lib/settings";
 import { loadContext } from "@/lib/submission";
+import { badCodeBlocked, recordBadCode, tooMany } from "@/lib/rateLimit";
 
 const TYPES: Record<string, string> = { "image/webp": "webp", "image/jpeg": "jpg", "image/png": "png" };
 
 export async function POST(req: Request) {
   const form = await req.formData().catch(() => null);
-  const [ctx, phase] = await Promise.all([loadContext(form?.get("code")), getPhase()]);
-  if (!ctx) return Response.json({ error: "INVALID_CODE" }, { status: 404 });
+  const [ctx, phase, blocked] = await Promise.all([loadContext(form?.get("code")), getPhase(), badCodeBlocked(req)]);
+  if (blocked) return tooMany();
+  if (!ctx) {
+    await recordBadCode(req);
+    return Response.json({ error: "INVALID_CODE" }, { status: 404 });
+  }
   if (!ctx.team) return Response.json({ error: "NOT_IN_TEAM" }, { status: 409 });
   const teamId = ctx.team.id;
   if (!phase.open || phase.closed) return Response.json({ error: phase.closed ? "CLOSED" : "NOT_OPEN" }, { status: 403 });

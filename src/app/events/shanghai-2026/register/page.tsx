@@ -45,7 +45,7 @@ export default function RegisterPage() {
 
   const consentItems = [
     { value: "truthful", label: t("我确认以上报名信息真实有效", "My information above is accurate") },
-    { value: "data_use", label: t("我同意报名信息用于参赛审核、组队匹配及活动通知", "My information may be used for review, team matching and event updates") },
+    { value: "data_use", label: t("我已阅读《隐私说明》，同意报名信息用于活动组织、组队匹配及活动通知，并同意信息存储于新加坡的服务器", "I've read the Privacy Notice and agree my information is used to run the event, match teams and send updates, and is stored on servers in Singapore") },
     { value: "rules", label: t("我愿意遵守活动规则，并与团队共同完成 48 小时挑战", "I'll follow the rules and complete the 48-hour challenge with my team") },
     { value: "onsite_rule", label: t(`我已了解：每支队伍在 12 月 25–27 日活动期间，至少要有 ${MIN_ONSITE} 人同时在上海线下参与`, `I understand each team needs at least ${MIN_ONSITE} members on-site in Shanghai together for all of Dec 25–27`) },
     ...(minor ? [{ value: "guardian", label: t("我未满 18 岁，已获得监护人知情与同意", "I'm under 18 and have my guardian's consent") }] : []),
@@ -280,6 +280,10 @@ export default function RegisterPage() {
                   );
                 })}
               </div>
+              <p className="text-xs text-gray-400 leading-relaxed">
+                {t("我们如何收集、使用和保护你的信息，请查看", "How we collect, use and protect your information:")}{" "}
+                <Link href="/privacy" target="_blank" className="font-semibold text-indigo-500 hover:text-indigo-700">{t("《隐私说明》", "Privacy Notice")} ↗</Link>
+              </p>
             </Section>
 
             {error && <p className="rounded-xl bg-red-50 border border-red-100 px-4 py-3 text-sm text-red-700 mb-5">{error}</p>}

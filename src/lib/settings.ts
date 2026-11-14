@@ -1,7 +1,7 @@
 import { db } from "@/lib/supabase";
-import { EVENT_START, SUBMISSION_DEADLINE } from "@/lib/hackathon";
+import { EVENT_START, SUBMISSION_DEADLINE, TEAM_LOCK } from "@/lib/hackathon";
 
-export type Phase = { open: boolean; closed: boolean; deadline: string; galleryOpen: boolean };
+export type Phase = { open: boolean; closed: boolean; deadline: string; galleryOpen: boolean; teamsLocked: boolean; teamLockAt: string };
 
 // Settings change rarely; a short per-instance cache saves a database round trip on every request.
 const CACHE_MS = 5_000;
@@ -16,16 +16,23 @@ async function readSettings(): Promise<Record<string, unknown>> {
   return cache.value;
 }
 
+function dateSetting(v: unknown) {
+  const d = typeof v === "string" ? new Date(v) : null;
+  return d && !isNaN(d.getTime()) ? d : null;
+}
+
 export async function getPhase(): Promise<Phase> {
   const s = await readSettings();
-  const override = typeof s.submission_deadline === "string" ? new Date(s.submission_deadline) : null;
-  const deadline = override && !isNaN(override.getTime()) ? override : SUBMISSION_DEADLINE;
+  const deadline = dateSetting(s.submission_deadline) ?? SUBMISSION_DEADLINE;
+  const teamLock = dateSetting(s.team_lock_at) ?? TEAM_LOCK;
   const now = Date.now();
   return {
     open: s.submissions_open === true || now >= EVENT_START.getTime(),
     closed: now > deadline.getTime(),
     deadline: deadline.toISOString(),
     galleryOpen: s.gallery_open === true,
+    teamsLocked: now >= teamLock.getTime(),
+    teamLockAt: teamLock.toISOString(),
   };
 }
 
@@ -36,5 +43,11 @@ export async function setSetting(key: string, value: unknown) {
     body: JSON.stringify({ key, value }),
   });
   if (!res.ok) throw new Error(`setSetting ${res.status}`);
+  cache = null;
+}
+
+export async function clearSetting(key: string) {
+  const res = await db(`settings?key=eq.${key}`, { method: "DELETE" });
+  if (!res.ok) throw new Error(`clearSetting ${res.status}`);
   cache = null;
 }

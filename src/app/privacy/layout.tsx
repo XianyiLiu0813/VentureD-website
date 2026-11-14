@@ -1,0 +1,10 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Privacy",
+  description: "How VentureD collects, uses and protects participant information.",
+};
+
+export default function PrivacyLayout({ children }: { children: React.ReactNode }) {
+  return <>{children}</>;
+}
