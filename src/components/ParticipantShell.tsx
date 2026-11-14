@@ -17,6 +17,7 @@ export default function ParticipantShell({ title, subtitle, wide, children }: { 
     { href: "/events/shanghai-2026/register", label: t("报名", "Register") },
     { href: "/events/shanghai-2026/teammates", label: t("找队友广场", "Find Teammates") },
     { href: "/events/shanghai-2026/team", label: t("我的队伍", "My Team") },
+    { href: "/events/shanghai-2026/submit", label: t("提交作品", "Submit") },
   ];
 
   return (

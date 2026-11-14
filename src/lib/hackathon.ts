@@ -54,6 +54,13 @@ export const ATTENDANCE = [
   { value: "remote", zh: "线上远程", en: "Remote", desc: { zh: "不能到现场，线上和队友协作", en: "Can't be there — collaborating online" } },
 ] as const;
 
+// Shown only on the submission form (after kickoff) and in judging exports.
+export const TRACKS = [
+  { value: "healthcare", zh: "生物医疗", en: "Healthcare", folder: "01-生物医疗 Healthcare", color: "#10b981" },
+  { value: "hardware", zh: "硬件", en: "Hardware", folder: "02-硬件 Hardware", color: "#6366f1" },
+  { value: "open", zh: "开放赛道", en: "Open Track", folder: "03-开放赛道 Open Track", color: "#f97316" },
+] as const;
+
 export const MAX_TEAM_SIZE = 3;
 export const MIN_ONSITE = 2;
 export const MAX_GOALS = 3;

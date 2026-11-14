@@ -1,5 +1,6 @@
 import { db } from "@/lib/supabase";
-import { ATTENDANCE, CREWS, GOALS, MAX_GOALS, ROLES, SKILLS, SUBMISSION_DEADLINE } from "@/lib/hackathon";
+import { ATTENDANCE, CREWS, GOALS, MAX_GOALS, ROLES, SKILLS } from "@/lib/hackathon";
+import { getPhase } from "@/lib/settings";
 import { findRegistration, rows } from "@/lib/team";
 import { pick, pickMany, text } from "@/lib/validate";
 
@@ -16,7 +17,7 @@ export async function POST(req: Request) {
   }
 
   if (body.action !== "update") return Response.json({ error: "INVALID" }, { status: 400 });
-  if (Date.now() > SUBMISSION_DEADLINE.getTime()) return Response.json({ error: "LOCKED" }, { status: 403 });
+  if ((await getPhase()).closed) return Response.json({ error: "LOCKED" }, { status: 403 });
 
   const role = pick(body.role, ROLES);
   const crew = pick(body.crew, CREWS);

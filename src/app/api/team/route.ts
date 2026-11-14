@@ -1,6 +1,6 @@
 import { db } from "@/lib/supabase";
 import { makeCode, normalizeCode } from "@/lib/codes";
-import { SUBMISSION_DEADLINE } from "@/lib/hackathon";
+import { getPhase } from "@/lib/settings";
 import { UUID, findRegistration, loadTeam, rows, teamIdOf } from "@/lib/team";
 
 const fail = (error: string, status = 400) => Response.json({ error }, { status });
@@ -23,7 +23,7 @@ export async function POST(req: Request) {
 
   const action = String(body.action);
   if (action === "me") return state(me);
-  if (Date.now() > SUBMISSION_DEADLINE.getTime()) return fail("LOCKED", 403);
+  if ((await getPhase()).closed) return fail("LOCKED", 403);
 
   const teamId = await teamIdOf(me.id);
 

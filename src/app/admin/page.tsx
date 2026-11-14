@@ -1,5 +1,6 @@
 "use client";
 import { Fragment, useEffect, useMemo, useState } from "react";
+import SubmissionsPanel from "@/components/admin/SubmissionsPanel";
 import { ATTENDANCE, CREWS, GOALS, IDENTITIES, MIN_ONSITE, ROLES, SKILLS } from "@/lib/hackathon";
 
 type Registration = {
@@ -41,7 +42,7 @@ const attendanceName = (v: string | null) => ATTENDANCE.find((a) => a.value === 
 const identityText = (r: Registration) => (r.identity === "other" && r.identity_other ? `其他：${r.identity_other}` : label(IDENTITIES, r.identity));
 const time = (iso: string) => new Date(iso).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", hour12: false });
 
-type Tab = "registrations" | "teams" | "qr";
+type Tab = "registrations" | "teams" | "submissions" | "qr";
 
 export default function AdminPage() {
   const [password, setPassword] = useState("");
@@ -123,7 +124,7 @@ export default function AdminPage() {
     <div className="bg-[#faf9ff] min-h-screen px-5 py-10">
       <div className="max-w-7xl mx-auto">
         <div className="inline-flex rounded-full bg-indigo-50 p-1 mb-6">
-          {([["registrations", `报名名单 ${rows.length}`], ["teams", `队伍 ${teams.length}`], ["qr", "进群二维码"]] as const).map(([key, text]) => (
+          {([["registrations", `报名名单 ${rows.length}`], ["teams", `队伍 ${teams.length}`], ["submissions", "作品"], ["qr", "进群二维码"]] as const).map(([key, text]) => (
             <button key={key} onClick={() => setTab(key)}
               className={`rounded-full px-5 py-2 text-sm font-bold transition-all ${tab === key ? "bg-white text-indigo-700 shadow" : "text-indigo-400"}`}>{text}</button>
           ))}
@@ -131,6 +132,7 @@ export default function AdminPage() {
 
         {tab === "teams" && <TeamsTable teams={teams} registrations={rows} />}
         {tab === "qr" && <GroupQr password={password} />}
+        {tab === "submissions" && <SubmissionsPanel password={password} />}
 
         {tab === "registrations" && <>
           <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
