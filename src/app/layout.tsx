@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Dancing_Script } from "next/font/google";
+import { Space_Grotesk, Dancing_Script, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -17,9 +17,36 @@ const dancingScript = Dancing_Script({
   weight: ["400", "700"],
 });
 
+const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+});
+
+const BASE_URL = "https://venturedhackathon.com";
+
 export const metadata: Metadata = {
-  title: "VentureD — 连接下一代科技人才与产业的创新平台",
-  description: "VentureD is an innovation platform connecting next-gen tech talent with industry. Flagship event: VentureD Hackathon 2026, Hangzhou.",
+  metadataBase: new URL(BASE_URL),
+  title: {
+    default: "VentureD Hackathon — Where Ideas Become Real",
+    template: "%s | VentureD",
+  },
+  description: "VentureD is a nonprofit hackathon for the next generation of global builders. 48 hours. Real challenges. 500+ participants from 8 countries and 63 universities. Next stop: Shanghai, Dec 2026.",
+  keywords: ["VentureD", "hackathon", "innovation", "AI", "youth", "Shanghai", "startup", "global", "builders", "tech competition"],
+  openGraph: {
+    type: "website",
+    siteName: "VentureD",
+    title: "VentureD Hackathon — Where Ideas Become Real",
+    description: "A nonprofit hackathon for the next generation of global builders. 500+ participants · 8 countries · 63 universities. Shanghai, Dec 25–27, 2026.",
+    url: BASE_URL,
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "VentureD Hackathon — Where Ideas Become Real",
+    description: "A nonprofit hackathon for the next generation of global builders. 500+ participants · 8 countries · 63 universities. Shanghai, Dec 2026.",
+  },
 };
 
 export default function RootLayout({
@@ -28,7 +55,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="zh-CN" className={`${spaceGrotesk.variable} ${dancingScript.variable} h-full antialiased`}>
+    <html lang="zh-CN" className={`${spaceGrotesk.variable} ${dancingScript.variable} ${cormorant.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <ClientProviders>
           <Navbar />

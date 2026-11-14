@@ -4,17 +4,20 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
 import { useLanguage } from "@/context/LanguageContext";
+import ParticipantCodePill from "@/components/ParticipantCodePill";
 
 const navLinksZh = [
   { href: "/", label: "首页", sub: "Home" },
-  { href: "/services", label: "活动", sub: "Events" },
+  { href: "/events", label: "活动", sub: "Events" },
+  { href: "/impact", label: "成果", sub: "Impact" },
   { href: "/contact", label: "合作", sub: "Partners" },
   { href: "/about", label: "关于", sub: "About" },
 ];
 
 const navLinksEn = [
   { href: "/", label: "Home", sub: "首页" },
-  { href: "/services", label: "Events", sub: "活动" },
+  { href: "/events", label: "Events", sub: "活动" },
+  { href: "/impact", label: "Impact", sub: "成果" },
   { href: "/contact", label: "Partners", sub: "合作" },
   { href: "/about", label: "About", sub: "关于" },
 ];
@@ -48,7 +51,7 @@ export default function Navbar() {
         {/* Logo — use the actual logo image directly */}
         <Link href="/" className="flex items-center shrink-0">
           <img
-            src="/images/logo-full.jpg"
+            src="/images/logo-transparent.png"
             alt="VentureD"
             className="h-10 w-auto object-contain"
           />
@@ -72,6 +75,7 @@ export default function Navbar() {
 
         {/* Right: Lang toggle + CTA */}
         <div className="hidden lg:flex items-center gap-3 shrink-0">
+          <ParticipantCodePill />
           <button
             onClick={() => setLang(lang === "zh" ? "en" : "zh")}
             className="text-xs font-black tracking-wider border border-gray-200 rounded-full px-3.5 py-1.5 text-gray-500 hover:border-[#6366f1] hover:text-[#6366f1] transition-all"
@@ -86,16 +90,19 @@ export default function Navbar() {
           </Link>
         </div>
 
-        {/* Mobile Menu Button */}
-        <button
-          className="lg:hidden text-gray-500 hover:text-[#6366f1]"
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Toggle menu"
-        >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            {menuOpen ? <path d="M18 6L6 18M6 6l12 12" /> : <path d="M3 12h18M3 6h18M3 18h18" />}
-          </svg>
-        </button>
+        {/* Mobile: code reminder + menu button */}
+        <div className="lg:hidden flex items-center gap-3">
+          <ParticipantCodePill />
+          <button
+            className="text-gray-500 hover:text-[#6366f1]"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-label="Toggle menu"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              {menuOpen ? <path d="M18 6L6 18M6 6l12 12" /> : <path d="M3 12h18M3 6h18M3 18h18" />}
+            </svg>
+          </button>
+        </div>
       </div>
 
       {/* Mobile Menu */}
