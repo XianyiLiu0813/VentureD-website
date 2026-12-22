@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "上海 2026",
-  description: "VentureD Hackathon Shanghai 2026 — 旗舰赛事第二届落地上海，2026 年 12 月 25–27 日举办。联合上海交通大学计算机学院、上海欧美同学会青年委员会、新加坡国立大学创新创业中心，向全球青年开放。",
+  title: "上海 2027",
+  description: "VentureD Hackathon Shanghai 2027 — 旗舰赛事第二届落地上海，2027 年 1 月 19–21 日举办。主题 Agent for the Real World，VentureD 与香港科技大学、香港科技大学上海产教融合中心联合主办，设硬件、未来空间、生物医疗三大赛道。",
   openGraph: {
-    title: "VentureD Hackathon Shanghai 2026",
-    description: "旗舰赛事第二届落地上海 — 2026 年 12 月 25–27 日。联合 SJTU、上海欧美同学会青年委员会、NUS Enterprise，报名开放中。",
+    title: "VentureD Hackathon Shanghai 2027",
+    description: "旗舰赛事第二届落地上海 — 2027 年 1 月 19–21 日。Agent for the Real World · 硬件 / 未来空间 / 生物医疗三大赛道，报名开放中。",
   },
 };
 

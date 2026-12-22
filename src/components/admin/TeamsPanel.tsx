@@ -56,7 +56,7 @@ export default function TeamsPanel({ teams, unassigned, password, onChanged }: {
     if (res.ok) {
       setLockAt({ iso: d.phase.teamLockAt, locked: d.phase.teamsLocked });
       setLockInput(toLocalInput(d.phase.teamLockAt));
-      setNote(value ? "组队锁定时间已更新" : "已恢复默认锁定时间（12/25 14:00）");
+      setNote(value ? "组队锁定时间已更新" : "已恢复默认锁定时间（1/19 14:00）");
     } else setNote("操作失败，请重试");
   }
 

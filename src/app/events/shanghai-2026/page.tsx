@@ -8,51 +8,96 @@ export default function Shanghai2026Page() {
 
   const orgs = [
     {
-      zh: "上海交通大学计算机学院",
-      en: "SJTU Computer Science",
-      enFull: "Shanghai Jiao Tong University",
+      zh: "VentureD Hackathon",
+      en: "VentureD Hackathon",
+      enFull: "VentureD",
       desc: t(
-        "国内顶尖理工类高校，计算机学院在 AI、系统与软件工程领域享有国际声誉。",
-        "One of China's top technical universities, SJTU's CS School is internationally recognized in AI, systems, and software engineering."
+        "由年轻创造者发起的非营利黑客松，首届杭州站汇聚 8 个国家、63 所高校的 350 名参赛者。",
+        "A nonprofit hackathon started by young builders — the first edition in Hangzhou brought together 350 participants from 8 countries and 63 universities."
       ),
-      icon: "🎓",
+      icon: "✦",
       gradient: "linear-gradient(135deg, #6366f1, #8b5cf6)",
       color: "#6366f1",
     },
     {
-      zh: "上海欧美同学会青年委员会",
-      en: "Shanghai WSA Youth Committee",
-      enFull: "Shanghai Western Returned Scholars Association",
+      zh: "香港科技大学",
+      en: "HKUST",
+      enFull: "The Hong Kong University of Science and Technology",
       desc: t(
-        "聚焦海内外青年科创力量，推动国际交流与人才合作的权威青年组织。",
-        "An authoritative youth organization connecting Chinese talent from home and abroad to advance international exchange and innovation collaboration."
+        "未来空间赛道冠名方，各赛道第一名直通港科大百万奖金创业大赛上海赛区复赛环节。",
+        "Future Space track sponsor. Each track winner advances directly to the Shanghai semifinal of the HKUST Million-Dollar Entrepreneurship Competition."
       ),
-      icon: "🌐",
+      icon: "🎓",
       gradient: "linear-gradient(135deg, #8b5cf6, #a855f7)",
       color: "#8b5cf6",
     },
     {
-      zh: "新加坡国立大学创新创业中心",
-      en: "NUS Enterprise",
-      enFull: "National University of Singapore",
+      zh: "香港科技大学上海产教融合中心",
+      en: "HKUST Shanghai Center",
+      enFull: "HKUST Shanghai Center",
       desc: t(
-        "NUS 旗下创新创业生态核心，与全球顶尖创新中心深度合作，助力青年创始人走向国际。",
-        "NUS's innovation and entrepreneurship arm — deeply connected to leading global innovation hubs, supporting young founders going international."
+        "与香港科技大学共同冠名未来空间赛道，支持青年创造者探索 AI 与空间场景的融合创新。",
+        "Co-sponsors the Future Space track with HKUST, supporting young builders exploring AI in real spaces."
       ),
-      icon: "🚀",
-      gradient: "linear-gradient(135deg, #f97316, #ef4444)",
-      color: "#f97316",
+      icon: "🏛️",
+      gradient: "linear-gradient(135deg, #3b82f6, #6366f1)",
+      color: "#3b82f6",
     },
   ];
 
-  const supportOrgs = [
+  const tracks = [
     {
-      zh: "香港科技大学上海产教融合中心",
-      en: "HKUST Shanghai Center",
-      enFull: "The Hong Kong University of Science and Technology",
-      icon: "🏛️",
-      color: "#6366f1",
+      num: "01", en: "HARDWARE", zh: t("硬件赛道", "Hardware"), icon: "🔌", color: "#6366f1",
+      gradient: "linear-gradient(135deg, #6366f1, #8b5cf6)",
+      tagline: t("开发面向真实需求的 AI 智能硬件", "Build AI hardware for real needs"),
+      sponsors: ["TiDB"],
+      intro: t("聚焦 AI Agent 与智能硬件，以 TiDB Link 为核心技术平台，开发具有实际应用价值与商业潜力的产品。", "AI Agents meet smart hardware. Build products with real-world value and commercial potential on TiDB Link."),
+      task: t("开发可演示的智能硬件原型，至少完成一条有效的 TiDB Link 功能链路：", "Build a demo-ready smart hardware prototype with at least one working TiDB Link pipeline:"),
+      chain: [t("硬件输入", "Hardware input"), t("TiDB Link 任务处理", "TiDB Link processing"), t("设备或应用反馈", "Device / app feedback")],
+      directionsTitle: t("参考创新方向", "Suggested Directions"),
+      directions: [t("AI 随身助理与智能穿戴", "AI companions & wearables"), t("智能家居与生活辅助设备", "Smart home & daily-life devices"), t("智能办公与商业服务终端", "Smart office & service terminals"), t("现有硬件产品的 AI 能力升级", "AI upgrades for existing hardware")],
+      resources: [t("TiDB 原厂开发人员现场指导", "On-site guidance from TiDB engineers"), t("赛事期间无限 Token 及平台使用额度", "Unlimited tokens & platform credits during the event"), t("提供硬件套件", "Hardware kits provided"), t("无需提前具备 TiDB Link 使用经验", "No prior TiDB Link experience needed")],
+      prizes: [{ label: t("一等奖", "1st"), value: "¥25,000" }, { label: t("二等奖", "2nd"), value: "¥15,000" }, { label: t("三等奖", "3rd"), value: "¥10,000" }],
+      extraPrizes: [] as { name: string; value: string }[],
     },
+    {
+      num: "02", en: "FUTURE SPACE", zh: t("未来空间赛道", "Future Space"), icon: "🏙️", color: "#8b5cf6",
+      gradient: "linear-gradient(135deg, #8b5cf6, #a855f7)",
+      tagline: t("重新构想人与空间的智能交互", "Reimagine how people interact with space"),
+      sponsors: [t("香港科技大学", "HKUST"), t("香港科技大学上海产教融合中心", "HKUST Shanghai Center")],
+      intro: t("聚焦 AI 与空间场景的融合创新，重新构想人与空间的互动方式，打造更智能、更高效、更具人文关怀的未来空间。", "AI meets physical space: reimagine how people interact with the spaces around them — smarter, more efficient, more humane."),
+      task: t("选择真实空间场景，设计具备智能感知、智能交互或智能运营能力的未来空间方案，展示核心功能及应用价值。", "Pick a real space and design a future-space solution with intelligent sensing, interaction or operations — and demo its core value."),
+      chain: [] as string[],
+      directionsTitle: t("四大开放创新方向", "Four Open Directions"),
+      directions: [t("未来学习与协作空间：教室、自习室与跨校协作体验", "Learning & collaboration: classrooms, study rooms, cross-campus collaboration"), t("未来创造与探索空间：创客工坊、开放科研空间与灵感孵化场域", "Making & exploration: maker spaces, open labs, idea incubation"), t("未来生活与居住空间：宿舍、家庭、社区、适老化及无障碍空间", "Living: dorms, homes, communities, elderly-friendly & accessible spaces"), t("未来城市与公共微空间：低碳环保、文化社交、校园公共空间与共享枢纽", "City & public micro-spaces: low-carbon, cultural & social, campus commons, shared hubs")],
+      note: t("本赛道不设单一命题限制，鼓励团队跨界创新、自主选题。", "No single fixed prompt — teams are encouraged to cross boundaries and choose their own problem."),
+      resources: [] as string[],
+      prizes: [] as { label: string; value: string }[],
+      extraPrizes: [
+        { name: t("高中人工智能创新进阶课程（夏令营 / 冬令营）", "High-school AI Innovation Advanced Program (summer / winter camp)"), value: t("全额奖学金 2 名", "2 full scholarships") },
+        { name: t("AHEAD YouthX 专题特色营（香港科技大学清水湾校区）", "AHEAD YouthX Special Camp (HKUST Clear Water Bay campus)"), value: t("全额课程奖学金 1 名", "1 full course scholarship") },
+      ],
+    },
+    {
+      num: "03", en: "HEALTHCARE", zh: t("生物医疗赛道", "Healthcare"), icon: "🩺", color: "#10b981",
+      gradient: "linear-gradient(135deg, #10b981, #0d9488)",
+      tagline: t("用 AI 探索医疗健康创新", "Explore healthcare innovation with AI"),
+      sponsors: [t("德适科技", "Diagens"), t("智诊科技", "WiseDiag")],
+      intro: t("聚焦 AI 在生物医疗领域的创新应用，依托专业医疗影像模型与医疗垂类大模型，围绕真实医疗健康需求开发创新产品。", "AI for biomedicine: build on professional medical-imaging and medical LLMs to solve real healthcare needs."),
+      task: t("选择生物医疗或健康应用场景，使用 iMed-6.0 或 WiseDiagV3 模型，亦可结合两大模型，开发可运行、可演示的创新应用。", "Pick a biomedical or health scenario and build a working, demo-ready app with iMed-6.0 or WiseDiagV3 — or both."),
+      chain: [t("场景选择", "Pick a scenario"), t("模型使用", "Use the models"), t("应用开发", "Build the app"), t("运行演示", "Live demo")],
+      directionsTitle: t("参考创新方向", "Suggested Directions"),
+      directions: [t("AI 医学影像分析与报告解读", "AI medical imaging analysis & report reading"), t("智能导诊与医疗服务", "Smart triage & care services"), t("慢病管理与数字健康", "Chronic disease management & digital health"), t("医疗工作流程与效率优化", "Clinical workflow & efficiency"), t("AI for Science 与医学科研辅助", "AI for Science & medical research support")],
+      resources: [t("德适科技 iMed-6.0：医疗影像理解、病灶定位与定量分析、影像报告生成等", "Diagens iMed-6.0: medical image understanding, lesion localization & quantification, report generation"), t("智诊科技 WiseDiagV3：医学语义理解、临床推理、多模态资料分析与医疗智能体开发等", "WiseDiag WiseDiagV3: medical language understanding, clinical reasoning, multimodal analysis, medical agents")],
+      prizes: [{ label: t("一等奖", "1st"), value: "¥15,000" }, { label: t("二等奖", "2nd"), value: "¥10,000" }, { label: t("三等奖", "3rd"), value: "¥5,000" }],
+      extraPrizes: [] as { name: string; value: string }[],
+    },
+  ];
+
+  const partnerTiers = [
+    { label: t("赛道冠名企业", "Track Sponsors"), items: ["TiDB", t("德适科技 Diagens", "Diagens"), t("智诊科技 WiseDiag", "WiseDiag")] },
+    { label: t("特别支持单位", "Special Support"), items: [t("漕河泾新兴技术开发区", "Caohejing Hi-Tech Park"), t("智在社", "Zhizai Community"), "INMO", t("杭州全球青年人才中心上海分中心", "Hangzhou Global Youth Talent Center · Shanghai")] },
+    { label: t("承办单位", "Organized by"), items: [t("杭州荣晟文化科技有限公司", "Hangzhou Rongsheng Culture & Technology Co., Ltd.")] },
   ];
 
   return (
@@ -89,7 +134,7 @@ export default function Shanghai2026Page() {
           <div className="flex items-center gap-2 mb-10 text-xs font-semibold text-white/25">
             <Link href="/events" className="hover:text-white/60 transition-colors">{t("活动", "Events")}</Link>
             <span>/</span>
-            <span>Shanghai 2026</span>
+            <span>Shanghai 2027</span>
           </div>
 
           {/* Eyebrow */}
@@ -102,7 +147,7 @@ export default function Shanghai2026Page() {
             VentureD Hackathon
           </h1>
           <p className="font-black mb-8" style={{ fontSize: "clamp(2rem, 5vw, 4.5rem)", lineHeight: 1, background: "linear-gradient(135deg, #f97316 0%, #ef4444 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>
-            Shanghai 2026
+            Shanghai 2027
           </p>
 
           {/* Tags */}
@@ -110,7 +155,7 @@ export default function Shanghai2026Page() {
             {[
               { label: t("报名开放中", "Registration Open"), color: "#f97316" },
               { label: "Shanghai, China", color: "rgba(255,255,255,0.4)" },
-              { label: t("2026 年 12 月 25–27 日", "Dec 25–27, 2026"), color: "rgba(255,255,255,0.4)" },
+              { label: t("2027 年 1 月 19–21 日", "Jan 19–21, 2027"), color: "rgba(255,255,255,0.4)" },
             ].map((tag, i) => (
               <span key={i} className="text-xs font-semibold px-3 py-1.5 rounded-full"
                 style={{ background: i === 0 ? "rgba(249,115,22,0.12)" : "rgba(255,255,255,0.05)", color: tag.color, border: `1px solid ${i === 0 ? "rgba(249,115,22,0.35)" : "rgba(255,255,255,0.12)"}` }}>
@@ -121,8 +166,8 @@ export default function Shanghai2026Page() {
 
           <p className="text-white/40 leading-relaxed max-w-lg mb-10" style={{ fontSize: "0.95rem" }}>
             {t(
-              "继首届杭州站的成功举办，VentureD 旗舰赛事第二届将落地上海，联合顶尖高校与国际机构，向全球青年创造者开放。",
-              "Following the successful inaugural Hangzhou edition, VentureD's flagship hackathon comes to Shanghai — partnering with leading universities and international institutions, open to young builders worldwide."
+              "继首届杭州站的成功举办，VentureD 旗舰赛事第二届落地上海。本届主题 Agent for the Real World，设硬件、未来空间、生物医疗三大赛道，向全球青年创造者开放。",
+              "Following the inaugural Hangzhou edition, VentureD's flagship hackathon comes to Shanghai. Theme: Agent for the Real World — Hardware, Future Space and Healthcare tracks, open to young builders worldwide."
             )}
           </p>
           <div className="flex flex-wrap gap-3">
@@ -143,7 +188,7 @@ export default function Shanghai2026Page() {
         <div className="max-w-7xl mx-auto">
           <p className="text-xs font-black tracking-[0.25em] text-[#6366f1] uppercase mb-3">{t("联合主办机构", "Co-Organizing Institutions")}</p>
           <h2 className="font-black text-[#0f0e2a] mb-10" style={{ fontSize: "clamp(2rem, 4.5vw, 3.2rem)", lineHeight: 1.18 }}>
-            {t("三方联合，聚力上海", "Three Partners, One Mission")}
+            {t("联合主办", "Co-Organizers")}
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
@@ -167,23 +212,134 @@ export default function Shanghai2026Page() {
             ))}
           </div>
 
-          {/* Supporting organizer */}
-          <div className="mt-6 pt-6 border-t border-indigo-100/60">
-            <p className="text-[10px] font-black tracking-[0.2em] text-indigo-300 uppercase mb-4">{t("协办单位", "Supporting Organizer")}</p>
-            <div className="flex flex-wrap gap-4">
-              {supportOrgs.map((org, i) => (
-                <div key={i} className="flex items-center gap-3 rounded-2xl bg-white border border-gray-100 px-5 py-3.5">
-                  <div className="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0"
-                    style={{ background: `${org.color}12`, border: `1.5px solid ${org.color}25` }}>
-                    {org.icon}
+          {/* Partner tiers */}
+          <div className="mt-8 space-y-4">
+            {partnerTiers.map((tier) => (
+              <div key={tier.label} className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6 rounded-2xl bg-white/80 border border-indigo-100/60 px-6 py-5">
+                <p className="text-xs font-black tracking-[0.15em] text-[#6366f1] uppercase sm:w-32 shrink-0">{tier.label}</p>
+                <div className="flex flex-wrap gap-2.5">
+                  {tier.items.map((name) => (
+                    <span key={name} className="rounded-full bg-white border border-gray-100 px-4 py-2 text-sm font-bold text-[#0f0e2a]">{name}</span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── TRACKS ── */}
+      <section id="tracks" className="py-24 px-6 scroll-mt-20">
+        <div className="max-w-7xl mx-auto">
+          <p className="text-xs font-black tracking-[0.25em] text-[#6366f1] uppercase mb-3">{t("三大主题赛道", "Three Tracks")}</p>
+          <h2 className="font-black text-[#0f0e2a] mb-4" style={{ fontSize: "clamp(2rem, 4.5vw, 3.2rem)", lineHeight: 1.18 }}>
+            Agent for the Real World
+          </h2>
+          <p className="text-gray-500 leading-relaxed mb-12 max-w-2xl" style={{ fontSize: "0.95rem" }}>
+            {t("硬件、未来空间、生物医疗三大赛道。各赛道第一名直通港科大百万奖金创业大赛上海赛区复赛环节。", "Hardware, Future Space and Healthcare. Each track winner advances directly to the Shanghai semifinal of the HKUST Million-Dollar Entrepreneurship Competition.")}
+          </p>
+
+          <div className="space-y-8">
+            {tracks.map((tr) => (
+              <div key={tr.num} className="rounded-2xl border border-gray-100 hover:border-indigo-100 hover:shadow-xl transition-all duration-300 bg-white overflow-hidden">
+                <div className="h-2" style={{ background: tr.gradient }} />
+                <div className="p-7 sm:p-10">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-5 mb-8">
+                    <div className="flex items-start gap-4">
+                      <div className="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl shrink-0"
+                        style={{ background: `${tr.color}12`, border: `1.5px solid ${tr.color}25` }}>{tr.icon}</div>
+                      <div>
+                        <p className="text-xs font-black tracking-[0.2em]" style={{ color: tr.color }}>TRACK {tr.num} · {tr.en}</p>
+                        <h3 className="font-black text-[#0f0e2a] mt-1" style={{ fontSize: "clamp(1.5rem, 3vw, 2rem)", lineHeight: 1.15 }}>{tr.zh}</h3>
+                        <p className="text-sm text-gray-500 mt-1">{tr.tagline}</p>
+                      </div>
+                    </div>
+                    <div className="sm:text-right">
+                      <p className="text-[10px] font-black tracking-[0.2em] text-gray-400 uppercase mb-2">{t("赛道冠名", "Track Sponsor")}</p>
+                      <div className="flex flex-wrap sm:justify-end gap-2">
+                        {tr.sponsors.map((s) => (
+                          <span key={s} className="rounded-full px-3.5 py-1.5 text-xs font-bold" style={{ background: `${tr.color}10`, color: tr.color, border: `1px solid ${tr.color}30` }}>{s}</span>
+                        ))}
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <p className="font-black text-[#0f0e2a] text-sm leading-tight">{t(org.zh, org.en)}</p>
-                    <p className="text-xs text-gray-400 font-medium">{org.enFull}</p>
+
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div className="space-y-6">
+                      <div>
+                        <h4 className="font-black text-[#0f0e2a] text-sm mb-2">{t("赛道介绍", "About")}</h4>
+                        <p className="text-sm text-gray-500 leading-relaxed">{tr.intro}</p>
+                      </div>
+                      <div>
+                        <h4 className="font-black text-[#0f0e2a] text-sm mb-2">{t("赛道任务", "Task")}</h4>
+                        <p className="text-sm text-gray-500 leading-relaxed">{tr.task}</p>
+                        {tr.chain.length > 0 && (
+                          <div className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl px-4 py-3 text-xs font-bold" style={{ background: `${tr.color}0d`, color: tr.color }}>
+                            {tr.chain.map((step, i) => (
+                              <span key={step} className="flex items-center gap-2">{i > 0 && <span>→</span>}{step}</span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                      <div>
+                        <h4 className="font-black text-[#0f0e2a] text-sm mb-2">{tr.directionsTitle}</h4>
+                        <ul className="space-y-1.5">
+                          {tr.directions.map((d) => (
+                            <li key={d} className="flex items-start gap-2 text-sm text-gray-600">
+                              <span className="w-1.5 h-1.5 rounded-full mt-2 shrink-0" style={{ background: tr.color }} />{d}
+                            </li>
+                          ))}
+                        </ul>
+                        {"note" in tr && tr.note && (
+                          <p className="mt-3 rounded-full px-4 py-2 text-xs font-bold inline-block" style={{ background: `${tr.color}0d`, color: tr.color }}>{tr.note}</p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="space-y-6">
+                      {tr.resources.length > 0 && (
+                        <div>
+                          <h4 className="font-black text-[#0f0e2a] text-sm mb-2">{t("技术资源", "Resources")}</h4>
+                          <ul className="space-y-1.5">
+                            {tr.resources.map((r) => (
+                              <li key={r} className="flex items-start gap-2 text-sm text-gray-600">
+                                <span className="w-1.5 h-1.5 rounded-full mt-2 shrink-0" style={{ background: tr.color }} />{r}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      <div className="rounded-2xl p-6" style={{ background: "linear-gradient(135deg, #f5f3ff, #ede8ff, #f5f0ff)" }}>
+                        <h4 className="font-black text-[#0f0e2a] text-sm mb-4">{t("赛道奖项", "Prizes")}</h4>
+                        {tr.prizes.length > 0 && (
+                          <div className="grid grid-cols-3 gap-3 mb-4">
+                            {tr.prizes.map((p) => (
+                              <div key={p.label} className="text-center rounded-xl bg-white py-4">
+                                <p className="text-xs font-bold text-gray-500">{p.label}</p>
+                                <p className="font-black mt-1" style={{ color: tr.color, fontSize: "clamp(1rem, 2.2vw, 1.4rem)" }}>{p.value}</p>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                        {tr.extraPrizes.length > 0 && (
+                          <div className="space-y-2.5 mb-4">
+                            {tr.extraPrizes.map((p) => (
+                              <div key={p.name} className="flex items-center justify-between gap-4 rounded-xl bg-white px-4 py-3">
+                                <p className="text-sm font-semibold text-gray-700">{p.name}</p>
+                                <p className="text-sm font-black shrink-0" style={{ color: tr.color }}>{p.value}</p>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                        <p className="rounded-full px-4 py-2.5 text-xs font-bold text-white text-center" style={{ background: "linear-gradient(135deg, #4f46e5, #8b5cf6)" }}>
+                          {t("第一名直通港科大百万奖金创业大赛上海赛区复赛环节", "1st place advances to the HKUST Million-Dollar Entrepreneurship Competition Shanghai semifinal")}
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -209,7 +365,7 @@ export default function Shanghai2026Page() {
                   t("继承首届完善的运营体系与评审机制", "Inheriting the refined ops and judging system from Hangzhou"),
                   t("进一步国际化的参赛者构成", "Even more internationally diverse participant mix"),
                   t("接入上海本地创投与科技生态", "Connected to Shanghai's local VC and tech ecosystem"),
-                  t("更多赛道与合作机构即将公布", "More tracks and partners to be announced"),
+                  t("三大赛道：硬件 · 未来空间 · 生物医疗", "Three tracks: Hardware · Future Space · Healthcare"),
                 ].map((item, i) => (
                   <div key={i} className="flex items-center gap-2.5 text-sm font-medium text-gray-700">
                     <span className="w-5 h-5 rounded-full flex items-center justify-center text-white text-[10px] shrink-0"

@@ -32,20 +32,20 @@ export const metadata: Metadata = {
     default: "VentureD Hackathon — Where Ideas Become Real",
     template: "%s | VentureD",
   },
-  description: "VentureD is a nonprofit hackathon for the next generation of global builders. 48 hours. Real challenges. 500+ participants from 8 countries and 63 universities. Next stop: Shanghai, Dec 2026.",
+  description: "VentureD is a nonprofit hackathon for the next generation of global builders. 48 hours. Real challenges. 500+ participants from 8 countries and 63 universities. Next stop: Shanghai, Jan 2027.",
   keywords: ["VentureD", "hackathon", "innovation", "AI", "youth", "Shanghai", "startup", "global", "builders", "tech competition"],
   openGraph: {
     type: "website",
     siteName: "VentureD",
     title: "VentureD Hackathon — Where Ideas Become Real",
-    description: "A nonprofit hackathon for the next generation of global builders. 500+ participants · 8 countries · 63 universities. Shanghai, Dec 25–27, 2026.",
+    description: "A nonprofit hackathon for the next generation of global builders. 500+ participants · 8 countries · 63 universities. Shanghai, Jan 19–21, 2027.",
     url: BASE_URL,
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
     title: "VentureD Hackathon — Where Ideas Become Real",
-    description: "A nonprofit hackathon for the next generation of global builders. 500+ participants · 8 countries · 63 universities. Shanghai, Dec 2026.",
+    description: "A nonprofit hackathon for the next generation of global builders. 500+ participants · 8 countries · 63 universities. Shanghai, Jan 2027.",
   },
 };
 

@@ -47,11 +47,9 @@ export default function HomePage() {
   ];
 
   const tracks = [
-    { num: "01", name: t("AI Agent", "AI Agent"), sub: t("智能 Agent", "Intelligent Agents"), partner: "TiDB", color: "#6366f1", icon: "🤖", gradient: "linear-gradient(135deg, #6366f1, #8b5cf6)", desc: t("构建真正有用的 AI Agent 应用", "Build genuinely useful AI Agent applications") },
-    { num: "02", name: t("Physical AI", "Physical AI"), sub: t("具身智能", "Embodied Intelligence"), partner: t("宇树科技", "Unitree"), color: "#3b82f6", icon: "🦾", gradient: "linear-gradient(135deg, #3b82f6, #6366f1)", desc: t("让 AI 拥有实体，感知与行动", "Give AI a body — sense and act") },
-    { num: "03", name: t("MedTech", "MedTech"), sub: t("医疗科技", "Healthcare Innovation"), partner: t("德适科技", "Diagens"), color: "#059669", icon: "🏥", gradient: "linear-gradient(135deg, #059669, #0d9488)", desc: t("用技术解决真实医疗场景挑战", "Solve real healthcare challenges") },
-    { num: "04", name: t("Global Commerce", "Global Commerce"), sub: t("全球商业", "Cross-Border Business"), partner: "HSBC", color: "#d97706", icon: "🌐", gradient: "linear-gradient(135deg, #d97706, #f97316)", desc: t("推动跨境商业与金融科技创新", "Drive cross-border commerce innovation") },
-    { num: "05", name: t("Deep Space", "Deep Space"), sub: t("深空探索", "Frontier Exploration"), partner: t("群核科技", "Coohom"), color: "#db2777", icon: "🚀", gradient: "linear-gradient(135deg, #db2777, #9333ea)", desc: t("给最大胆的想法一个真实落地的机会", "Give the boldest ideas a chance to be built") },
+    { num: "01", name: t("硬件赛道", "Hardware"), sub: "HARDWARE", partner: "TiDB", color: "#6366f1", icon: "🔌", gradient: "linear-gradient(135deg, #6366f1, #8b5cf6)", desc: t("开发面向真实需求的 AI 智能硬件", "Build AI hardware for real needs") },
+    { num: "02", name: t("未来空间赛道", "Future Space"), sub: "FUTURE SPACE", partner: t("香港科技大学", "HKUST"), color: "#8b5cf6", icon: "🏙️", gradient: "linear-gradient(135deg, #8b5cf6, #a855f7)", desc: t("重新构想人与空间的智能交互", "Reimagine how people interact with space") },
+    { num: "03", name: t("生物医疗赛道", "Healthcare"), sub: "HEALTHCARE", partner: t("德适科技 · 智诊科技", "Diagens · WiseDiag"), color: "#10b981", icon: "🩺", gradient: "linear-gradient(135deg, #10b981, #0d9488)", desc: t("用 AI 探索医疗健康创新", "Explore healthcare innovation with AI") },
   ];
 
   return (
@@ -99,7 +97,7 @@ export default function HomePage() {
               <Link href="/events/shanghai-2026/register"
                 className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-white font-bold text-sm hover:opacity-90 transition-all"
                 style={{ background: "linear-gradient(135deg, #f97316, #ea580c)", boxShadow: "0 8px 24px rgba(249,115,22,0.30)" }}>
-                {t("报名上海 2026", "Register for Shanghai 2026")} →
+                {t("报名上海 2027", "Register for Shanghai 2027")} →
               </Link>
               <Link href="/contact"
                 className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full font-bold text-sm transition-all hover:bg-indigo-50/80"
@@ -120,7 +118,7 @@ export default function HomePage() {
               <div className="space-y-2.5">
                 {[
                   { href: "/events/hangzhou-2026", label: t("首届回顾 · 杭州 2026", "Recap · Hangzhou 2026"), icon: "✓", color: "#10b981" },
-                  { href: "/events/shanghai-2026/register", label: t("上海 2026 · 报名开放中", "Shanghai 2026 · Registration Open"), icon: "→", color: "#f97316" },
+                  { href: "/events/shanghai-2026/register", label: t("上海 2027 · 报名开放中", "Shanghai 2027 · Registration Open"), icon: "→", color: "#f97316" },
                   { href: "/impact", label: t("赛事成果 · 数据一览", "Impact & Statistics"), icon: "◆", color: "#6366f1" },
                   { href: "/contact", label: t("合作咨询 · Partner", "Become a Partner"), icon: "✦", color: "#8b5cf6" },
                 ].map((item, i) => (
@@ -171,12 +169,12 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── SHANGHAI 2026 TEASER ── */}
+      {/* ── SHANGHAI 2027 TEASER ── */}
       <section className="py-24 px-6" style={{ background: "linear-gradient(135deg, #fff7ed 0%, #ffedd5 50%, #fff7ed 100%)" }}>
         <div className="max-w-7xl mx-auto">
           <p className="text-xs font-black tracking-[0.25em] text-[#f97316] uppercase mb-3">{t("即将举办", "Upcoming Event")}</p>
           <h2 className="font-black text-[#0f0e2a] mb-10" style={{ fontSize: "clamp(2rem, 4.5vw, 3.2rem)", lineHeight: 1.18 }}>
-            {t("下一站：上海 2026", "Next Stop: Shanghai 2026")}
+            {t("下一站：上海 2027", "Next Stop: Shanghai 2027")}
           </h2>
 
           <Link href="/events/shanghai-2026" className="group block rounded-2xl border border-orange-100 hover:border-orange-200 hover:shadow-2xl transition-all duration-300 bg-white overflow-hidden">
@@ -192,10 +190,10 @@ export default function HomePage() {
                   VentureD Hackathon
                 </h3>
                 <p className="font-black mb-6" style={{ fontSize: "clamp(1.6rem, 3vw, 2.4rem)", lineHeight: 1, background: "linear-gradient(135deg, #f97316, #ef4444)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>
-                  Shanghai 2026
+                  Shanghai 2027
                 </p>
                 <div className="flex flex-wrap gap-2 mb-7">
-                  {["Shanghai, China", t("2026 年 12 月 25–27 日", "Dec 25–27, 2026")].map((tag, i) => (
+                  {["Shanghai, China", t("2027 年 1 月 19–21 日", "Jan 19–21, 2027")].map((tag, i) => (
                     <span key={i} className="text-xs font-semibold px-3 py-1.5 rounded-full"
                       style={{ background: "rgba(15,14,42,0.05)", color: "rgba(15,14,42,0.5)", border: "1px solid rgba(15,14,42,0.1)" }}>
                       {tag}
@@ -204,8 +202,8 @@ export default function HomePage() {
                 </div>
                 <p className="text-gray-500 leading-relaxed mb-8" style={{ fontSize: "0.9rem", maxWidth: "400px" }}>
                   {t(
-                    "VentureD 旗舰赛事第二届落地上海，联合上海顶尖高校与国际机构，向全球青年开放。",
-                    "The second flagship edition comes to Shanghai — partnering with leading universities and international institutions, open to young builders worldwide."
+                    "VentureD 旗舰赛事第二届落地上海，主题 Agent for the Real World，硬件、未来空间、生物医疗三大赛道，向全球青年开放。",
+                    "The second flagship edition comes to Shanghai — theme: Agent for the Real World, with Hardware, Future Space and Healthcare tracks, open to young builders worldwide."
                   )}
                 </p>
                 <span className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-bold transition-all group-hover:gap-3"
@@ -219,9 +217,9 @@ export default function HomePage() {
                   <p className="text-xs font-black tracking-[0.2em] text-orange-300 uppercase mb-5">{t("联合主办机构", "Co-Organizing Institutions")}</p>
                   <div className="space-y-3">
                     {[
-                      { zh: "上海交通大学计算机学院", en: "SJTU Computer Science", icon: "🎓" },
-                      { zh: "上海欧美同学会青年委员会", en: "Shanghai WSA Youth Committee", icon: "🌐" },
-                      { zh: "新加坡国立大学创新创业中心", en: "NUS Enterprise", icon: "🚀" },
+                      { zh: "VentureD Hackathon", en: "VentureD Hackathon", icon: "✦" },
+                      { zh: "香港科技大学", en: "HKUST", icon: "🎓" },
+                      { zh: "香港科技大学上海产教融合中心", en: "HKUST Shanghai Center", icon: "🏛️" },
                     ].map((org, i) => (
                       <div key={i} className="flex items-center gap-3 p-4 rounded-xl border border-orange-50 bg-white/70">
                         <span className="text-lg shrink-0">{org.icon}</span>
@@ -231,7 +229,7 @@ export default function HomePage() {
                   </div>
                 </div>
                 <div className="mt-8 text-right font-black text-orange-100 select-none" style={{ fontSize: "clamp(4rem, 8vw, 7rem)", lineHeight: 0.9 }}>
-                  2026
+                  2027
                 </div>
               </div>
             </div>
@@ -315,24 +313,24 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── 5 TRACKS TEASER ── */}
+      {/* ── SHANGHAI TRACKS TEASER ── */}
       <section className="py-24 px-6" style={{ background: "linear-gradient(135deg, #f5f3ff 0%, #ede8ff 50%, #f5f0ff 100%)" }}>
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
             <div>
-              <p className="text-xs font-black tracking-[0.25em] text-[#6366f1] uppercase mb-3">{t("五大竞赛赛道", "Five Competition Tracks")}</p>
+              <p className="text-xs font-black tracking-[0.25em] text-[#6366f1] uppercase mb-3">{t("上海站 · 三大主题赛道", "Shanghai · Three Tracks")}</p>
               <h2 className="font-black text-[#0f0e2a]" style={{ fontSize: "clamp(2rem, 4.5vw, 3.2rem)", lineHeight: 1.18 }}>
-                {t("前沿命题，真实挑战", "Frontier Prompts, Real Challenges")}
+                Agent for the Real World
               </h2>
             </div>
-            <Link href="/events/hangzhou-2026#tracks"
+            <Link href="/events/shanghai-2026#tracks"
               className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-bold transition-all hover:bg-indigo-100 shrink-0"
               style={{ border: "1.5px solid rgba(99,102,241,0.3)", color: "#6366f1" }}>
               {t("查看赛道详情", "See Track Details")} →
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-5 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {tracks.map((tr) => (
               <div key={tr.num} className="rounded-2xl border border-gray-100 hover:border-indigo-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-white overflow-hidden">
                 <div className="h-2" style={{ background: tr.gradient }} />

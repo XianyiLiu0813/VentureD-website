@@ -49,16 +49,16 @@ export const SKILLS = [
 ] as const;
 
 export const ATTENDANCE = [
-  { value: "full", zh: "全程线下", en: "On-site, all 3 days", desc: { zh: "12 月 25–27 日三天都在上海现场", en: "In Shanghai for all of Dec 25–27" } },
+  { value: "full", zh: "全程线下", en: "On-site, all 3 days", desc: { zh: "1 月 19–21 日三天都在上海现场", en: "In Shanghai for all of Jan 19–21" } },
   { value: "partial", zh: "部分时间线下", en: "On-site, part-time", desc: { zh: "只能到场其中一部分时间", en: "Can only be there for part of it" } },
   { value: "remote", zh: "线上远程", en: "Remote", desc: { zh: "不能到现场，线上和队友协作", en: "Can't be there — collaborating online" } },
 ] as const;
 
 // Shown only on the submission form (after kickoff) and in judging exports.
 export const TRACKS = [
-  { value: "healthcare", zh: "生物医疗", en: "Healthcare", folder: "01-生物医疗 Healthcare", color: "#10b981" },
-  { value: "hardware", zh: "硬件", en: "Hardware", folder: "02-硬件 Hardware", color: "#6366f1" },
-  { value: "open", zh: "开放赛道", en: "Open Track", folder: "03-开放赛道 Open Track", color: "#f97316" },
+  { value: "hardware", zh: "硬件", en: "Hardware", folder: "01-硬件 Hardware", color: "#6366f1" },
+  { value: "future_space", zh: "未来空间", en: "Future Space", folder: "02-未来空间 Future Space", color: "#8b5cf6" },
+  { value: "healthcare", zh: "生物医疗", en: "Healthcare", folder: "03-生物医疗 Healthcare", color: "#10b981" },
 ] as const;
 
 export const MAX_TEAM_SIZE = 3;
@@ -66,9 +66,9 @@ export const MIN_ONSITE = 2;
 export const MAX_GOALS = 3;
 export const ORGANIZER_WECHAT = { name: "Andy", id: "lzs_andy" };
 
-export const EVENT_START = new Date("2026-12-25T00:00:00+08:00");
-export const TEAM_LOCK = new Date("2026-12-25T14:00:00+08:00");
-export const SUBMISSION_DEADLINE = new Date("2026-12-27T12:00:00+08:00");
+export const EVENT_START = new Date("2027-01-19T00:00:00+08:00");
+export const TEAM_LOCK = new Date("2027-01-19T14:00:00+08:00");
+export const SUBMISSION_DEADLINE = new Date("2027-01-21T12:00:00+08:00");
 
 export function isStudent(identity: string) {
   return IDENTITIES.some((i) => i.value === identity && i.student);

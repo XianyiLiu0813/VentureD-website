@@ -12,6 +12,11 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
       {
+        source: "/events/shanghai-2027/:path*",
+        destination: "/events/shanghai-2026/:path*",
+        permanent: false,
+      },
+      {
         source: "/community",
         destination: "/",
         permanent: true,

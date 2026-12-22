@@ -25,7 +25,7 @@ export default function ProjectsPage() {
         <div className="rounded-3xl bg-white border border-indigo-50 shadow-2xl shadow-indigo-200/40 py-14 px-6 text-center">
           <img src="/images/mascot/mascot-peace.png" alt="D-Dog" className="h-36 w-auto mx-auto mb-5 drop-shadow-lg" />
           <p className="font-black text-xl text-[#0f0e2a]">{t("作品展示将在 Demo Day 后开放", "Projects go public after Demo Day")}</p>
-          <p className="text-sm text-gray-500 mt-2">{t("12 月 27 日见。", "See you on Dec 27.")}</p>
+          <p className="text-sm text-gray-500 mt-2">{t("1 月 21 日见。", "See you on Jan 21.")}</p>
         </div>
       )}
       {data?.open && data.projects.length > 0 && (

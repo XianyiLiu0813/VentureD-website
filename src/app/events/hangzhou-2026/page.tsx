@@ -382,7 +382,7 @@ export default function Hangzhou2026Page() {
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link href="/events/shanghai-2026" className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-sm font-bold transition-all hover:opacity-90"
               style={{ background: "linear-gradient(135deg, #f97316, #ea580c)", color: "white", boxShadow: "0 8px 28px rgba(249,115,22,0.35)" }}>
-              {t("上海 2026 详情", "Shanghai 2026")} →
+              {t("上海 2027 详情", "Shanghai 2027")} →
             </Link>
             <Link href="/contact" className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-sm font-bold transition-all hover:bg-white/10"
               style={{ border: "1.5px solid rgba(255,255,255,0.18)", color: "rgba(255,255,255,0.75)" }}>

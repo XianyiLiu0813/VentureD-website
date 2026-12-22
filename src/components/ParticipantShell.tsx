@@ -29,7 +29,7 @@ export default function ParticipantShell({ title, subtitle, wide, children }: { 
 
         <div className={`relative ${wide ? "max-w-6xl" : "max-w-3xl"} mx-auto px-5 pt-12 pb-28 text-center`}>
           <Link href="/events/shanghai-2026" className="text-xs font-semibold text-white/45 hover:text-white/80 transition-colors">
-            ← VentureD Hackathon · Shanghai 2026
+            ← VentureD Hackathon · Shanghai 2027
           </Link>
           <h1 className="font-black text-white mt-5" style={{ fontSize: "clamp(2.2rem, 5.5vw, 3.4rem)", lineHeight: 1.1, textShadow: "0 0 40px rgba(139,92,246,0.45)" }}>
             {title}

@@ -17,7 +17,7 @@ export default function ParticipantTicket({ name, role, code, notchColor = "#fff
       <div className="relative px-7 pt-7 pb-6 min-h-[270px]">
         <div className="flex items-center justify-between">
           <img src="/images/logo-transparent.png" alt="VentureD Hackathon" className="h-8 w-auto" />
-          <span className="text-[10px] font-black tracking-[0.2em] text-indigo-400">SHANGHAI 2026</span>
+          <span className="text-[10px] font-black tracking-[0.2em] text-indigo-400">SHANGHAI 2027</span>
         </div>
         <p className="mt-9 text-[10px] font-black tracking-[0.3em] text-indigo-300 uppercase">Participant · {t("参赛证", "Badge")}</p>
         <p className="mt-2 font-black text-[#0f0e2a] leading-[1.05] break-words max-w-[200px]" style={{ fontSize: name.length > 8 ? "1.7rem" : "2.4rem" }}>{name}</p>
@@ -39,7 +39,7 @@ export default function ParticipantTicket({ name, role, code, notchColor = "#fff
         <div className="mt-5 grid grid-cols-2 gap-3 text-xs">
           <div>
             <p className="text-indigo-300 font-semibold">{t("日期", "Dates")}</p>
-            <p className="font-bold text-[#0f0e2a] mt-0.5">2026.12.25 – 27</p>
+            <p className="font-bold text-[#0f0e2a] mt-0.5">2027.01.19 – 21</p>
           </div>
           <div>
             <p className="text-indigo-300 font-semibold">{t("地点", "City")}</p>

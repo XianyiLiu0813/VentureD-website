@@ -156,7 +156,7 @@ export default function SubmissionsPanel({ password }: { password: string }) {
         <div className="rounded-2xl bg-white border border-gray-100 p-5">
           <p className="text-xs font-bold text-gray-400">提交入口</p>
           <p className={`font-black text-lg mt-1 ${phase.closed ? "text-gray-500" : phase.open ? "text-emerald-600" : "text-amber-600"}`}>
-            {phase.closed ? "已截止" : phase.open ? "开放中" : "未开放（12/25 自动开放）"}
+            {phase.closed ? "已截止" : phase.open ? "开放中" : "未开放（1/19 自动开放）"}
           </p>
           {!phase.closed && (
             <label className="mt-3 flex items-center gap-2 text-sm text-gray-600 cursor-pointer">

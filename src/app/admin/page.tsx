@@ -113,7 +113,7 @@ export default function AdminPage() {
       <div className="min-h-[70vh] flex items-center justify-center px-5 bg-[#faf9ff]">
         <form onSubmit={(e) => { e.preventDefault(); load(password); }} className="w-full max-w-sm rounded-2xl bg-white border border-indigo-100 p-8 shadow-lg">
           <h1 className="font-black text-xl text-[#0f0e2a] mb-1">管理后台</h1>
-          <p className="text-sm text-gray-400 mb-6">VentureD Hackathon · Shanghai 2026</p>
+          <p className="text-sm text-gray-400 mb-6">VentureD Hackathon · Shanghai 2027</p>
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="管理员密码"
             className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm mb-3 focus:outline-none focus:border-indigo-400" />
           {error && <p className="text-sm text-red-600 mb-3">{error}</p>}

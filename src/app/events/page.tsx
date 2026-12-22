@@ -35,7 +35,7 @@ export default function EventsPage() {
         </div>
       </section>
 
-      {/* ── UPCOMING: SHANGHAI 2026 ── */}
+      {/* ── UPCOMING: SHANGHAI 2027 ── */}
       <section className="py-24 px-6" style={{ background: "linear-gradient(135deg, #f5f3ff 0%, #ede8ff 50%, #f5f0ff 100%)" }}>
         <div className="max-w-7xl mx-auto">
           <p className="text-xs font-black tracking-[0.25em] text-[#f97316] uppercase mb-3">{t("即将举办", "Upcoming")}</p>
@@ -56,10 +56,10 @@ export default function EventsPage() {
                   VentureD Hackathon
                 </h3>
                 <p className="font-black mb-6" style={{ fontSize: "clamp(1.6rem, 3vw, 2.4rem)", lineHeight: 1, background: "linear-gradient(135deg, #f97316, #ef4444)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>
-                  Shanghai 2026
+                  Shanghai 2027
                 </p>
                 <div className="flex flex-wrap gap-2 mb-7">
-                  {["Shanghai, China", t("12 月 25–27 日", "Dec 25–27")].map((tag, i) => (
+                  {["Shanghai, China", t("1 月 19–21 日", "Jan 19–21")].map((tag, i) => (
                     <span key={i} className="text-xs font-semibold px-3 py-1.5 rounded-full"
                       style={{ background: "rgba(15,14,42,0.05)", color: "rgba(15,14,42,0.5)", border: "1px solid rgba(15,14,42,0.1)" }}>
                       {tag}
@@ -68,8 +68,8 @@ export default function EventsPage() {
                 </div>
                 <p className="text-gray-500 leading-relaxed mb-8" style={{ fontSize: "0.9rem", maxWidth: "400px" }}>
                   {t(
-                    "旗舰赛事第二届落地上海，联合上海顶尖高校与国际机构，向全球青年开放。",
-                    "The second flagship edition comes to Shanghai — partnering with leading universities and international institutions, open to young builders worldwide."
+                    "旗舰赛事第二届落地上海，主题 Agent for the Real World，硬件、未来空间、生物医疗三大赛道，向全球青年开放。",
+                    "The second flagship edition comes to Shanghai — theme: Agent for the Real World, with Hardware, Future Space and Healthcare tracks, open to young builders worldwide."
                   )}
                 </p>
                 <span className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-bold transition-all group-hover:gap-3"
@@ -83,9 +83,9 @@ export default function EventsPage() {
                   <p className="text-xs font-black tracking-[0.2em] text-orange-300 uppercase mb-5">{t("联合主办机构", "Co-Organizing Institutions")}</p>
                   <div className="space-y-3">
                     {[
-                      { zh: "上海交通大学计算机学院", en: "SJTU Computer Science", icon: "🎓" },
-                      { zh: "上海欧美同学会青年委员会", en: "Shanghai WSA Youth Committee", icon: "🌐" },
-                      { zh: "新加坡国立大学创新创业中心", en: "NUS Enterprise", icon: "🚀" },
+                      { zh: "VentureD Hackathon", en: "VentureD Hackathon", icon: "✦" },
+                      { zh: "香港科技大学", en: "HKUST", icon: "🎓" },
+                      { zh: "香港科技大学上海产教融合中心", en: "HKUST Shanghai Center", icon: "🏛️" },
                     ].map((org, i) => (
                       <div key={i} className="flex items-center gap-3 p-4 rounded-xl border border-orange-50 bg-white/70">
                         <span className="text-lg shrink-0">{org.icon}</span>
@@ -95,7 +95,7 @@ export default function EventsPage() {
                   </div>
                 </div>
                 <div className="mt-8 text-right font-black text-orange-100 select-none" style={{ fontSize: "clamp(4rem, 8vw, 7rem)", lineHeight: 0.9 }}>
-                  2026
+                  2027
                 </div>
               </div>
             </div>

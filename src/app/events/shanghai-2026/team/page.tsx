@@ -314,7 +314,7 @@ function TeamView({ state, busy, call }: { state: State; busy: boolean; call: Ca
           </p>
           <p className={`text-xs mt-0.5 leading-relaxed ${onsiteOk ? "text-emerald-700/80" : "text-amber-800/80"}`}>
             {onsiteOk
-              ? t("已满足：12 月 25–27 日至少 2 人同时在上海现场。", "Requirement met: at least 2 members on-site in Shanghai together for Dec 25–27.")
+              ? t("已满足：1 月 19–21 日至少 2 人同时在上海现场。", "Requirement met: at least 2 members on-site in Shanghai together for Jan 19–21.")
               : t(`每支队伍需要至少 ${MIN_ONSITE} 人全程在上海现场，还差 ${MIN_ONSITE - onsite} 人。可以去找队友广场找「全程线下」的队友。`, `Each team needs ${MIN_ONSITE} members on-site full-time — ${MIN_ONSITE - onsite} more needed. Look for "on-site, all 3 days" people on the board.`)}
           </p>
         </div>

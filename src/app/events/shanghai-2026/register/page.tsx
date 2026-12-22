@@ -47,7 +47,7 @@ export default function RegisterPage() {
     { value: "truthful", label: t("我确认以上报名信息真实有效", "My information above is accurate") },
     { value: "data_use", label: t("我已阅读《隐私说明》，同意报名信息用于活动组织、组队匹配及活动通知，并同意信息存储于新加坡的服务器", "I've read the Privacy Notice and agree my information is used to run the event, match teams and send updates, and is stored on servers in Singapore") },
     { value: "rules", label: t("我愿意遵守活动规则，并与团队共同完成 48 小时挑战", "I'll follow the rules and complete the 48-hour challenge with my team") },
-    { value: "onsite_rule", label: t(`我已了解：每支队伍在 12 月 25–27 日活动期间，至少要有 ${MIN_ONSITE} 人同时在上海线下参与`, `I understand each team needs at least ${MIN_ONSITE} members on-site in Shanghai together for all of Dec 25–27`) },
+    { value: "onsite_rule", label: t(`我已了解：每支队伍在 1 月 19–21 日活动期间，至少要有 ${MIN_ONSITE} 人同时在上海线下参与`, `I understand each team needs at least ${MIN_ONSITE} members on-site in Shanghai together for all of Jan 19–21`) },
     ...(minor ? [{ value: "guardian", label: t("我未满 18 岁，已获得监护人知情与同意", "I'm under 18 and have my guardian's consent") }] : []),
   ];
 
@@ -109,7 +109,7 @@ export default function RegisterPage() {
     `rounded-full border px-4 py-2 text-sm font-semibold transition-all ${active ? "border-indigo-400 bg-indigo-50 text-indigo-700" : "border-gray-200 text-gray-600 hover:border-indigo-200"}`;
 
   return (
-    <ParticipantShell title={code ? t("报名成功", "You're In") : t("参赛报名", "Register")} subtitle={t("2026 年 12 月 25–27 日 · 上海", "Dec 25–27, 2026 · Shanghai")}>
+    <ParticipantShell title={code ? t("报名成功", "You're In") : t("参赛报名", "Register")} subtitle={t("2027 年 1 月 19–21 日 · 上海", "Jan 19–21, 2027 · Shanghai")}>
       <div className="rounded-3xl bg-white border border-indigo-50 overflow-hidden shadow-2xl shadow-indigo-200/40">
         <div className="h-2" style={{ background: "linear-gradient(90deg, #6366f1, #8b5cf6, #ec4899, #f97316)" }} />
 

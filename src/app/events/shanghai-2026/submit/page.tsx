@@ -274,7 +274,7 @@ export default function SubmitPage() {
         <div className={card}>{bar}<p className="p-10 text-center text-sm text-gray-400">{t("加载中…", "Loading…")}</p></div>
       ) : !phase!.open ? (
         <div className={card}>{bar}<div className="p-8 sm:p-10">
-          <p className="font-black text-xl text-[#0f0e2a] mb-2">{t("作品提交将在 12 月 25 日开幕后开放", "Submissions open at kickoff on Dec 25")}</p>
+          <p className="font-black text-xl text-[#0f0e2a] mb-2">{t("作品提交将在 1 月 19 日开幕后开放", "Submissions open at kickoff on Jan 19")}</p>
           <p className="text-sm text-gray-500 mb-6">{t(`截止时间：${deadlineText}（北京时间）。现在可以先和队友准备这些：`, `Deadline: ${deadlineText} (Beijing time). Get these ready with your team:`)}</p>
           <ul className="space-y-2.5 text-sm text-gray-700">
             {[

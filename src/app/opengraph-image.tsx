@@ -84,7 +84,7 @@ export default function OGImage() {
             }}>
               <div style={{ width: 7, height: 7, borderRadius: "50%", background: "#f97316" }} />
               <span style={{ color: "#fb923c", fontSize: 15, fontWeight: 800, letterSpacing: "0.08em" }}>
-                Shanghai 2026 · Dec 25–27
+                Shanghai 2027 · Jan 19–21
               </span>
             </div>
           </div>
