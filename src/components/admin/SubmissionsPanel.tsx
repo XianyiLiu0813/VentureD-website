@@ -20,6 +20,7 @@ type Sub = {
   updated_at: string;
   award: string | null;
   hidden: boolean;
+  pitch_no: number | null;
 };
 type Row = {
   id: string;
@@ -94,10 +95,40 @@ export default function SubmissionsPanel({ password }: { password: string }) {
     if (d?.url) window.open(d.url, "_blank", "noopener");
   }
 
+  // Pitch position inside a track = rank of the team's draw number among drawn teams in that track.
+  const trackRank = (track: string | null | undefined, no: number | null | undefined) =>
+    no ? teams.filter((x) => x.submissions?.track === track && x.submissions?.pitch_no && x.submissions.pitch_no < no).length + 1 : null;
+
+  async function redraw() {
+    if (!confirm("重新抽签会给所有已提交的队伍重新随机排号，选手看到的签号也会变。确定要重新抽吗？")) return;
+    const d = await post({ action: "redraw" });
+    setNote(d?.ok ? "已重新抽签" : "重新抽签失败，请重试");
+    load();
+  }
+
   async function openFiles(teamId: string, teamName: string) {
     setFilesFor({ team: teamName, files: null });
     const d = await post({ action: "files", teamId });
     setFilesFor({ team: teamName, files: d?.files ?? [] });
+  }
+
+  async function exportTeam(teamId: string, teamName: string) {
+    setExporting(`${teamName}：准备中…`);
+    setNote("");
+    const d = await post({ action: "export", includeDrafts: true, teamId });
+    const projects = (d?.projects ?? []) as ExportProject[];
+    if (projects.length === 0) {
+      setExporting("");
+      return setNote(`${teamName} 还没有作品`);
+    }
+    try {
+      const failures = await buildZip(projects, `VentureD上海站-${teamName}`, () => setExporting(`${teamName}：正在打包…`));
+      setNote(failures.length ? `${teamName}：已下载，但有 ${failures.length} 个文件没下载成功` : `${teamName}：已下载`);
+    } catch {
+      setNote("打包失败，请刷新后重试");
+    } finally {
+      setExporting("");
+    }
   }
 
   async function exportZip(track: string) {
@@ -123,10 +154,10 @@ export default function SubmissionsPanel({ password }: { password: string }) {
   }
 
   function exportCsv() {
-    const header = ["赛道", "队伍码", "队名", "人数", "全程线下", "状态", "项目名称", "一句话介绍", "项目介绍", "技术", "视频", "演示文稿链接", "已上传PDF", "在线体验", "代码", "首次提交", "最后修改", "奖项", "隐藏"];
+    const header = ["赛道", "路演顺序", "抽签号", "队伍码", "队名", "人数", "全程线下", "状态", "项目名称", "一句话介绍", "项目介绍", "技术", "视频", "演示文稿链接", "已上传PDF", "在线体验", "代码", "首次提交", "最后修改", "奖项", "隐藏"];
     const lines = teams.map((t) => {
       const s = t.submissions;
-      return [TRACKS.find((x) => x.value === s?.track)?.zh ?? "", t.code, t.name, t.team_members.length, t.team_members.filter((m) => m.registrations.attendance === "full").length,
+      return [TRACKS.find((x) => x.value === s?.track)?.zh ?? "", trackRank(s?.track, s?.pitch_no) ?? "", s?.pitch_no ?? "", t.code, t.name, t.team_members.length, t.team_members.filter((m) => m.registrations.attendance === "full").length,
         s ? (s.status === "submitted" ? "已提交" : "草稿") : "未开始", s?.title ?? "", s?.tagline ?? "", s?.description ?? "", s?.built_with ?? "",
         s?.video_url ?? "", s?.deck_url ?? "", s?.deck_path ? "是" : "", s?.demo_url ?? "", s?.repo_url ?? "", time(s?.submitted_at ?? null), time(s?.updated_at ?? null), s?.award ?? "", s?.hidden ? "是" : ""];
     });
@@ -232,6 +263,13 @@ export default function SubmissionsPanel({ password }: { password: string }) {
         </div>
         {exporting && <p className="mt-3 text-sm text-indigo-700">{exporting}（请不要关闭页面）</p>}
       </div>
+      <div className="rounded-2xl border border-gray-100 bg-white p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="font-bold text-sm">🎲 路演顺序抽签</p>
+          <p className="text-xs text-gray-500 mt-0.5">队伍第一次正式提交时自动抽签号（1 到总队伍数，不重复）；每个赛道按签号从小到大排出路演顺序。表格已按赛道和顺序排列。</p>
+        </div>
+        <button onClick={redraw} className="rounded-full border border-red-200 px-4 py-2 text-xs font-bold text-red-600 hover:bg-red-50">重新抽签</button>
+      </div>
       {note && <p className="text-sm text-indigo-700">{note}</p>}
 
       <div className="flex flex-wrap gap-2">
@@ -244,15 +282,18 @@ export default function SubmissionsPanel({ password }: { password: string }) {
       <div className="rounded-2xl bg-white border border-gray-100 overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-indigo-50/60 text-left text-xs text-gray-500">
-            <tr>{["队伍", "线下", "赛道", "状态", "作品", "材料", "最后修改", "奖项", "隐藏"].map((h) => <th key={h} className="px-4 py-3 font-semibold whitespace-nowrap">{h}</th>)}</tr>
+            <tr>{["路演顺序", "队伍", "线下", "赛道", "状态", "作品", "材料", "最后修改", "奖项", "隐藏"].map((h) => <th key={h} className="px-4 py-3 font-semibold whitespace-nowrap">{h}</th>)}</tr>
           </thead>
           <tbody>
-            {teams.filter((t) => !trackFilter || (trackFilter === "none" ? !t.submissions?.track : t.submissions?.track === trackFilter)).map((t) => {
+            {teams.filter((t) => !trackFilter || (trackFilter === "none" ? !t.submissions?.track : t.submissions?.track === trackFilter))
+              .sort((a, b) => (a.submissions?.track ?? "~").localeCompare(b.submissions?.track ?? "~") || (a.submissions?.pitch_no ?? 9999) - (b.submissions?.pitch_no ?? 9999))
+              .map((t) => {
               const s = t.submissions;
               const tr = TRACKS.find((x) => x.value === s?.track);
               const onsite = t.team_members.filter((m) => m.registrations.attendance === "full").length;
               return (
                 <tr key={t.id} className="border-t border-gray-50 align-top">
+                  <td className="px-4 py-3 font-black text-indigo-600 whitespace-nowrap">{s?.pitch_no ? <>第 {trackRank(s.track, s.pitch_no)} 位<span className="block text-[10px] font-semibold text-gray-400">抽签号 #{s.pitch_no}</span></> : "—"}</td>
                   <td className="px-4 py-3"><p className="font-semibold">{t.name}</p><p className="font-mono text-xs text-indigo-500">{t.code} · {t.team_members.length} 人</p></td>
                   <td className={`px-4 py-3 text-xs font-bold whitespace-nowrap ${onsite < MIN_ONSITE ? "text-red-600" : "text-emerald-600"}`}>{onsite}/{MIN_ONSITE}</td>
                   <td className="px-4 py-3 whitespace-nowrap text-xs font-bold" style={{ color: tr?.color ?? "#9ca3af" }}>{tr?.zh ?? "—"}</td>
@@ -267,6 +308,7 @@ export default function SubmissionsPanel({ password }: { password: string }) {
                     {s?.demo_url && <a href={s.demo_url} target="_blank" rel="noreferrer" className="text-indigo-600">体验</a>}
                     {s?.repo_url && <a href={s.repo_url} target="_blank" rel="noreferrer" className="text-indigo-600">代码</a>}
                     {s && <button onClick={() => openFiles(t.id, t.name)} className="text-indigo-600">附件</button>}
+                    {s && <button onClick={() => exportTeam(t.id, t.name)} disabled={!!exporting} className="font-bold text-emerald-600 disabled:opacity-40">⬇ 打包</button>}
                   </td>
                   <td className="px-4 py-3 text-xs text-gray-400 whitespace-nowrap">{time(s?.updated_at ?? null)}</td>
                   <td className="px-4 py-3">
@@ -278,7 +320,7 @@ export default function SubmissionsPanel({ password }: { password: string }) {
                 </tr>
               );
             })}
-            {teams.length === 0 && <tr><td colSpan={9} className="px-4 py-12 text-center text-gray-400">还没有队伍</td></tr>}
+            {teams.length === 0 && <tr><td colSpan={10} className="px-4 py-12 text-center text-gray-400">还没有队伍</td></tr>}
           </tbody>
         </table>
       </div>

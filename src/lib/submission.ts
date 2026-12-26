@@ -19,10 +19,11 @@ export type Submission = {
   updated_at: string;
   award: string | null;
   hidden: boolean;
+  pitch_no: number | null;
 };
 
 export const SUBMISSION_COLUMNS =
-  "team_id,title,track,tagline,description,built_with,video_url,demo_url,repo_url,deck_url,deck_path,cover_path,status,submitted_at,updated_at,award,hidden";
+  "team_id,title,track,tagline,description,built_with,video_url,demo_url,repo_url,deck_url,deck_path,cover_path,status,submitted_at,updated_at,award,hidden,pitch_no";
 
 type ContextRow = {
   id: string;

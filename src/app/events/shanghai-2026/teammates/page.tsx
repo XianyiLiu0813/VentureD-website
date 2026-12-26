@@ -7,7 +7,7 @@ import ParticipantShell, { inputClass, readSavedCode, saveCode } from "@/compone
 import PreTeamNotice from "@/components/PreTeamNotice";
 import { Avatar, EmptySlot, roleColor } from "@/components/Avatar";
 
-type Person = { id: string; name: string; role: string | null; crew: string | null; attendance: string | null; major: string | null; skills: string[]; intro: string | null; problem: string | null; canContact: boolean };
+type Person = { id: string; name: string; role: string | null; crew: string | null; attendance: string | null; major: string | null; skills: string[]; skillsOther?: string | null; intro: string | null; problem: string | null; canContact: boolean };
 type TeamCard = { id: string; name: string; lookingFor: string | null; leaderId: string; canContact: boolean; onsite: number; members: { name: string; role: string | null; attendance: string | null; skills: string[] }[] };
 type Data = { stats: { registered: number; teams: number }; people: Person[]; teams: TeamCard[] };
 type Target = { id: string; label: string };
@@ -118,7 +118,7 @@ export default function TeammatesPage() {
                   {p.attendance && <AttendanceChip value={p.attendance} />}
                   {p.skills.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 mt-3">
-                      {p.skills.map((s) => <span key={s} className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-600">{skillLabel(s)}</span>)}
+                      {p.skills.map((s) => <span key={s} className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-600">{s === "other" && p.skillsOther ? p.skillsOther : skillLabel(s)}</span>)}
                     </div>
                   )}
                   <p className="text-sm text-gray-600 leading-relaxed mt-3">{p.intro || <span className="text-gray-300">{t("还没写自我介绍", "No intro yet")}</span>}</p>

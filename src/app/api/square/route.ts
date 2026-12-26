@@ -10,6 +10,7 @@ type PersonRow = {
   attendance: string | null;
   major: string | null;
   skills: string[];
+  skills_other: string | null;
   intro: string | null;
   problem: string | null;
   show_wechat: boolean;
@@ -30,7 +31,7 @@ export async function GET() {
   const [registered, people, teams] = await Promise.all([
     rows<{ id: string }>("registrations?select=id"),
     rows<PersonRow>(
-      "registrations?show_in_square=eq.true&select=id,name,role,crew,attendance,major,skills,intro,problem,show_wechat,team_members(team_id)&order=created_at.desc"
+      "registrations?show_in_square=eq.true&select=id,name,role,crew,attendance,major,skills,skills_other,intro,problem,show_wechat,team_members(team_id)&order=created_at.desc"
     ),
     rows<TeamRow>(
       "teams?select=id,name,looking_for,leader_id,created_at,team_members(registrations(id,name,role,attendance,skills,show_wechat))&order=created_at.desc"
@@ -49,6 +50,7 @@ export async function GET() {
         attendance: p.attendance,
         major: p.major,
         skills: p.skills,
+        skillsOther: p.skills_other,
         intro: p.intro,
         problem: p.problem,
         canContact: p.show_wechat,

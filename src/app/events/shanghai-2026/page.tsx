@@ -47,7 +47,7 @@ export default function Shanghai2026Page() {
 
   const tracks = [
     {
-      num: "01", en: "HARDWARE", zh: t("硬件赛道", "Hardware"), icon: "🔌", color: "#6366f1",
+      num: "01", value: "hardware", en: "HARDWARE", zh: t("硬件赛道", "Hardware"), icon: "🔌", color: "#6366f1",
       gradient: "linear-gradient(135deg, #6366f1, #8b5cf6)",
       tagline: t("开发面向真实需求的 AI 智能硬件", "Build AI hardware for real needs"),
       sponsors: ["TiDB"],
@@ -61,12 +61,12 @@ export default function Shanghai2026Page() {
       extraPrizes: [] as { name: string; value: string }[],
     },
     {
-      num: "02", en: "FUTURE SPACE", zh: t("未来空间赛道", "Future Space"), icon: "🏙️", color: "#8b5cf6",
+      num: "02", value: "future_space", en: "FUTURE SPACE", zh: t("未来空间赛道", "Future Space"), icon: "🏙️", color: "#8b5cf6",
       gradient: "linear-gradient(135deg, #8b5cf6, #a855f7)",
       tagline: t("重新构想人与空间的智能交互", "Reimagine how people interact with space"),
-      sponsors: [t("香港科技大学", "HKUST"), t("香港科技大学上海产教融合中心", "HKUST Shanghai Center")],
+      sponsors: [t("香港科技大学", "HKUST"), t("香港科技大学上海产教融合中心", "HKUST Shanghai Center"), t("影目科技 INMO", "INMO")],
       intro: t("聚焦 AI 与空间场景的融合创新，重新构想人与空间的互动方式，打造更智能、更高效、更具人文关怀的未来空间。", "AI meets physical space: reimagine how people interact with the spaces around them — smarter, more efficient, more humane."),
-      task: t("选择真实空间场景，设计具备智能感知、智能交互或智能运营能力的未来空间方案，展示核心功能及应用价值。", "Pick a real space and design a future-space solution with intelligent sensing, interaction or operations — and demo its core value."),
+      task: t("选择真实空间场景，设计具备智能感知、智能交互或智能运营能力的未来空间方案，展示核心功能及应用价值。选手需基于影目的 INMO Future 进行开发。", "Pick a real space and design a future-space solution with intelligent sensing, interaction or operations — and demo its core value. Build on INMO Future."),
       chain: [] as string[],
       directionsTitle: t("四大开放创新方向", "Four Open Directions"),
       directions: [t("未来学习与协作空间：教室、自习室与跨校协作体验", "Learning & collaboration: classrooms, study rooms, cross-campus collaboration"), t("未来创造与探索空间：创客工坊、开放科研空间与灵感孵化场域", "Making & exploration: maker spaces, open labs, idea incubation"), t("未来生活与居住空间：宿舍、家庭、社区、适老化及无障碍空间", "Living: dorms, homes, communities, elderly-friendly & accessible spaces"), t("未来城市与公共微空间：低碳环保、文化社交、校园公共空间与共享枢纽", "City & public micro-spaces: low-carbon, cultural & social, campus commons, shared hubs")],
@@ -74,12 +74,13 @@ export default function Shanghai2026Page() {
       resources: [] as string[],
       prizes: [] as { label: string; value: string }[],
       extraPrizes: [
-        { name: t("高中人工智能创新进阶课程（夏令营 / 冬令营）", "High-school AI Innovation Advanced Program (summer / winter camp)"), value: t("全额奖学金 2 名", "2 full scholarships") },
-        { name: t("AHEAD YouthX 专题特色营（香港科技大学清水湾校区）", "AHEAD YouthX Special Camp (HKUST Clear Water Bay campus)"), value: t("全额课程奖学金 1 名", "1 full course scholarship") },
+        { name: t("港科大上海中心特色营特邀", "HKUST Shanghai Center special camp invitation"), value: t("× 3 名", "× 3") },
+        { name: "INMO Future AR 眼镜", value: t("× 1 台", "× 1") },
+        { name: t("INMO AI 眼镜", "INMO AI glasses"), value: t("× 2 台", "× 2") },
       ],
     },
     {
-      num: "03", en: "HEALTHCARE", zh: t("生物医疗赛道", "Healthcare"), icon: "🩺", color: "#10b981",
+      num: "03", value: "healthcare", en: "HEALTHCARE", zh: t("生物医疗赛道", "Healthcare"), icon: "🩺", color: "#10b981",
       gradient: "linear-gradient(135deg, #10b981, #0d9488)",
       tagline: t("用 AI 探索医疗健康创新", "Explore healthcare innovation with AI"),
       sponsors: [t("德适科技", "Diagens"), t("智诊科技", "WiseDiag")],
@@ -95,8 +96,8 @@ export default function Shanghai2026Page() {
   ];
 
   const partnerTiers = [
-    { label: t("赛道冠名企业", "Track Sponsors"), items: ["TiDB", t("德适科技 Diagens", "Diagens"), t("智诊科技 WiseDiag", "WiseDiag")] },
-    { label: t("特别支持单位", "Special Support"), items: [t("漕河泾新兴技术开发区", "Caohejing Hi-Tech Park"), t("智在社", "Zhizai Community"), "INMO", t("杭州全球青年人才中心上海分中心", "Hangzhou Global Youth Talent Center · Shanghai")] },
+    { label: t("赛道冠名企业", "Track Sponsors"), items: ["TiDB", t("影目科技 INMO", "INMO"), t("德适科技 Diagens", "Diagens"), t("智诊科技 WiseDiag", "WiseDiag")] },
+    { label: t("特别支持单位", "Special Support"), items: [t("漕河泾新兴技术开发区", "Caohejing Hi-Tech Park"), t("智在社", "Zhizai Community"), t("杭州全球青年人才中心上海分中心", "Hangzhou Global Youth Talent Center · Shanghai")] },
     { label: t("承办单位", "Organized by"), items: [t("杭州荣晟文化科技有限公司", "Hangzhou Rongsheng Culture & Technology Co., Ltd.")] },
   ];
 
@@ -338,6 +339,10 @@ export default function Shanghai2026Page() {
                           {t("第一名直通港科大百万奖金创业大赛上海赛区复赛环节", "1st place advances to the HKUST Million-Dollar Entrepreneurship Competition Shanghai semifinal")}
                         </p>
                       </div>
+                      <Link href={`/events/shanghai-2026/submit?track=${tr.value}`} className="flex items-center justify-center gap-2 rounded-full border-2 px-6 py-3 text-sm font-bold transition-all hover:-translate-y-0.5" style={{ borderColor: `${tr.color}40`, color: tr.color }}>
+                        {t(`提交${tr.zh}作品`, `Submit to ${tr.en}`)} →
+                      </Link>
+                      <p className="text-center text-xs text-gray-400 -mt-3">{t("作品提交于 1 月 19 日开幕后开放", "Opens at kickoff on Jan 19")}</p>
                     </div>
                   </div>
                 </div>

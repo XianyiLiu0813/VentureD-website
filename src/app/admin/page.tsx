@@ -19,7 +19,9 @@ type Registration = {
   crew: string | null;
   attendance: string | null;
   skills: string[];
+  skills_other: string | null;
   goals: string[];
+  goals_other: string | null;
   problem: string | null;
   intro: string | null;
   show_in_square: boolean;
@@ -30,6 +32,7 @@ type Registration = {
 
 const label = (list: readonly { value: string; zh: string }[], v: string | null) => list.find((x) => x.value === v)?.zh ?? v ?? "";
 const labels = (list: readonly { value: string; zh: string }[], vs: string[]) => vs.map((v) => label(list, v)).join("、");
+const withOther = (text: string, other: string | null) => (other ? `${text}（${other}）` : text);
 const roleName = (v: string | null) => ROLES.find((r) => r.value === v)?.name ?? "—";
 const crewName = (v: string | null) => CREWS.find((c) => c.value === v)?.name ?? "—";
 const attendanceName = (v: string | null) => ATTENDANCE.find((a) => a.value === v)?.zh ?? "—";
@@ -97,7 +100,7 @@ export default function AdminPage() {
     const header = ["参赛码", "姓名", "年龄", "微信号", "手机号", "身份", "学校/公司", "专业/年级/职位", "战队位置", "出发方式", "参与方式", "技能", "最想解锁", "想解决的问题", "自我介绍", "上广场", "公开微信", "报名时间"];
     const lines = rows.map((r) => [
       r.code, r.name, r.age ?? "", r.wechat, r.phone, identityText(r), r.organization, r.major ?? "", roleName(r.role), crewName(r.crew), attendanceName(r.attendance),
-      labels(SKILLS, r.skills), labels(GOALS, r.goals), r.problem ?? "", r.intro ?? "", r.show_in_square ? "是" : "否", r.show_wechat ? "是" : "否", time(r.created_at),
+      withOther(labels(SKILLS, r.skills), r.skills_other), withOther(labels(GOALS, r.goals), r.goals_other), r.problem ?? "", r.intro ?? "", r.show_in_square ? "是" : "否", r.show_wechat ? "是" : "否", time(r.created_at),
     ]);
     const csv = [header, ...lines].map((l) => l.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
     const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" });
@@ -195,7 +198,7 @@ export default function AdminPage() {
                     {expanded === r.code && (
                       <tr className="bg-indigo-50/30">
                         <td colSpan={12} className="px-4 py-4 text-sm text-gray-600 space-y-1.5">
-                          <p><b className="text-gray-800">技能：</b>{labels(SKILLS, r.skills) || "—"}</p>
+                          <p><b className="text-gray-800">技能：</b>{withOther(labels(SKILLS, r.skills), r.skills_other) || "—"}</p>
                           <p><b className="text-gray-800">最想解锁：</b>{labels(GOALS, r.goals) || "—"}</p>
                           <p><b className="text-gray-800">想解决的问题：</b>{r.problem || "—"}</p>
                           <p><b className="text-gray-800">自我介绍：</b>{r.intro || "—"}</p>

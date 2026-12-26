@@ -6,6 +6,7 @@ import { SUBMISSION_COLUMNS, type Submission, coverUrl, loadContext, loadSubmiss
 import { pick, text } from "@/lib/validate";
 import { badCodeBlocked, recordBadCode, tooMany } from "@/lib/rateLimit";
 import { attachmentUploadUrl, deleteAttachment, listAttachments } from "@/lib/attachments";
+import { drawPitchNo, pitchInfo } from "@/lib/pitch";
 
 const fail = (error: string, status = 400, extra: Record<string, unknown> = {}) => Response.json({ error, ...extra }, { status });
 const withCover = (s: Submission | null) => s && { ...s, cover_url: coverUrl(s.cover_path) };
@@ -44,12 +45,17 @@ export async function POST(req: Request) {
   const { me, team } = ctx;
 
   if (body.action === "get") {
+    const submission = ctx.submission;
+    // A failed draw (rare) is retried here so a submitted team always ends up with a number.
+    if (submission?.status === "submitted" && !submission.pitch_no) submission.pitch_no = await drawPitchNo(team.id);
+    const pitch = submission?.pitch_no ? await pitchInfo(submission.track, submission.pitch_no) : null;
     const files = await listAttachments(team.id).catch(() => []);
     return Response.json({
       files,
       me: { name: me.name, code: me.code },
       team: { name: team.name, members: team.members, onsite: onsiteCount(team.members), minOnsite: MIN_ONSITE },
-      submission: withCover(ctx.submission),
+      submission: withCover(submission),
+      pitch,
       phase,
       serverTime: new Date().toISOString(),
     });
@@ -119,5 +125,11 @@ export async function POST(req: Request) {
   }
   const [saved] = res.ok ? await res.json() : [];
   if (!saved) return fail("CONFLICT", 409, { submission: withCover(await loadSubmission(team.id)) });
-  return Response.json({ submission: withCover(saved) });
+  let drew = false;
+  if (saved.status === "submitted" && !saved.pitch_no) {
+    saved.pitch_no = await drawPitchNo(team.id);
+    drew = saved.pitch_no !== null;
+  }
+  const pitch = saved.pitch_no ? await pitchInfo(saved.track, saved.pitch_no) : null;
+  return Response.json({ submission: withCover(saved), drew, pitch });
 }

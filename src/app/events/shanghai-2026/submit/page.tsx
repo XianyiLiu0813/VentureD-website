@@ -6,6 +6,7 @@ import ParticipantShell, { inputClass } from "@/components/ParticipantShell";
 import { ChoiceCard, Field } from "@/components/FormBits";
 import { ATTACHMENT_KINDS, MAX_ATTACHMENTS, TRACKS, attachmentKind } from "@/lib/hackathon";
 import { useSavedCode } from "@/lib/participantCode";
+import PitchDraw from "@/components/PitchDraw";
 
 type Fields = {
   title: string;
@@ -20,7 +21,8 @@ type Fields = {
   deck_path: string;
   cover_path: string;
 };
-type ServerSubmission = Partial<Record<keyof Fields, string | null>> & { status: "draft" | "submitted"; submitted_at: string | null; updated_at: string; cover_url: string | null };
+type ServerSubmission = Partial<Record<keyof Fields, string | null>> & { status: "draft" | "submitted"; pitch_no?: number | null; submitted_at: string | null; updated_at: string; cover_url: string | null };
+type PitchInfo = { total: number; trackPosition: number; trackCount: number };
 type Attachment = { path: string; name: string; size: number; uploadedAt: string };
 type Phase = { open: boolean; closed: boolean; deadline: string; galleryOpen: boolean };
 type Loaded = {
@@ -28,6 +30,7 @@ type Loaded = {
   team: { name: string; members: { name: string; attendance: string | null }[]; onsite: number; minOnsite: number } | null;
   files?: Attachment[];
   submission: ServerSubmission | null;
+  pitch?: PitchInfo | null;
   phase: Phase;
   serverTime: string;
 };
@@ -92,6 +95,9 @@ export default function SubmitPage() {
   const deckInput = useRef<HTMLInputElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<Attachment[]>([]);
+  const [pitchNo, setPitchNo] = useState<number | null>(null);
+  const [drawing, setDrawing] = useState(false);
+  const [pitch, setPitch] = useState<PitchInfo | null>(null);
   const [fileProgress, setFileProgress] = useState(0);
 
   const errors: Record<string, string> = {
@@ -110,6 +116,7 @@ export default function SubmitPage() {
     setStatus(s?.status ?? null);
     setSubmittedAt(s?.submitted_at ?? null);
     setCoverPreview(s?.cover_url ?? null);
+    setPitchNo(s?.pitch_no ?? null);
     setDirty(false);
   }
 
@@ -121,8 +128,12 @@ export default function SubmitPage() {
         if (!ok) return setLoadError(body.error);
         setData(body);
         setFiles(body.files ?? []);
+        setPitch(body.pitch ?? null);
         setClockOffset(new Date(body.serverTime).getTime() - Date.now());
         apply(body.submission);
+        // Track entry links (?track=hardware) preselect the track for a new submission.
+        const qTrack = new URLSearchParams(window.location.search).get("track");
+        if (!body.submission?.track && TRACKS.some((x) => x.value === qTrack)) setForm((f) => ({ ...f, track: qTrack! }));
         try {
           const raw = localStorage.getItem(backupKey(code));
           if (raw) {
@@ -184,6 +195,8 @@ export default function SubmitPage() {
       if (res.ok) {
         apply(body.submission);
         setConflict(null);
+        setPitch(body.pitch ?? null);
+        if (body.drew) setDrawing(true);
         try { localStorage.removeItem(backupKey(code)); } catch {}
         setMessage({ kind: "ok", text: body.submission.status === "submitted"
           ? t("已提交 ✓ 截止前仍可继续修改，记得改完再点一次保存。", "Submitted ✓ You can keep editing until the deadline — save again after changes.")
@@ -298,6 +311,10 @@ export default function SubmitPage() {
 
   return (
     <ParticipantShell title={t("提交作品", "Submit Project")} subtitle={t("以队伍为单位提交 · 截止前可反复修改", "One submission per team · Edit any time before the deadline")}>
+      {drawing && pitchNo !== null && (() => {
+        const tr = TRACKS.find((x) => x.value === form.track);
+        return <PitchDraw no={pitchNo} total={pitch?.total ?? pitchNo} trackName={tr ? t(`${tr.zh}赛道`, tr.en) : ""} color={tr?.color ?? "#6366f1"} onClose={() => setDrawing(false)} />;
+      })()}
       {!code ? (
         <div className={card}>{bar}<div className="p-8 sm:p-10 text-center">
           <p className="font-black text-xl text-[#0f0e2a] mb-2">{t("先输入你的参赛码", "Enter your participant code first")}</p>
@@ -335,6 +352,18 @@ export default function SubmitPage() {
                   {status === "submitted" ? <span className="text-emerald-600">{t("已提交 ✓", "Submitted ✓")}</span> : status === "draft" ? t("草稿", "Draft") : t("还没开始", "Not started")}
                   {submittedAt && <span className="ml-2 text-xs font-semibold text-gray-400">{t("首次提交于", "First submitted")} {new Date(submittedAt).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", hour12: false })}</span>}
                 </p>
+                {pitchNo !== null ? (
+                  <button type="button" onClick={() => setDrawing(true)} className="mt-2 inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3.5 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100">
+                    🎲 {t(`抽签号 ${pitchNo} / 共 ${pitch?.total ?? "?"} 队`, `Draw #${pitchNo} of ${pitch?.total ?? "?"} teams`)}
+                    {pitch && <span className="font-semibold text-indigo-500">· {phase?.closed
+                      ? t(`本赛道第 ${pitch.trackPosition} 位出场（共 ${pitch.trackCount} 队）`, `pitch ${pitch.trackPosition} of ${pitch.trackCount} in your track`)
+                      : t(`目前本赛道排第 ${pitch.trackPosition} 位，截止后最终确定`, `currently ${pitch.trackPosition} in your track — final after the deadline`)}</span>}
+                  </button>
+                ) : status === "submitted" && (
+                  <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-gray-50 px-3.5 py-1.5 text-xs font-semibold text-gray-500">
+                    🎲 {t("抽签中…刷新页面查看抽签号", "Drawing… refresh to see your number")}
+                  </p>
+                )}
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-400 font-semibold">{t(`截止 ${deadlineText}（北京时间）`, `Deadline ${deadlineText} (Beijing)`)}</p>
@@ -360,6 +389,7 @@ export default function SubmitPage() {
               <li><b>{t("演示文稿：", "Slide deck: ")}</b>{t("直接上传 PDF 最稳妥。用链接的话，请用腾讯文档、飞书或金山文档，并把权限设为「任何人可查看」。", "uploading a PDF is safest. If you use a link, use Tencent Docs, Feishu or Kingsoft Docs and set it to “anyone can view”.")}</li>
               <li><b>{t("网络不好时：", "On a shaky connection: ")}</b>{t("截止前现场网络很挤，大视频建议提前上传，或改用网盘 / B 站链接。", "the venue network is crowded near the deadline — upload big videos early, or use a drive / Bilibili link.")}</li>
               <li><b>{t("截止时间：", "Deadline: ")}</b>{t(`以服务器的北京时间为准，${deadlineText} 一到自动锁定，之后无法再修改。`, `server time (Beijing) is final — at ${deadlineText} submissions lock automatically.`)}</li>
+              <li><b>{t("路演抽签：", "Pitch draw: ")}</b>{t("第一次正式提交时，系统会自动为你们抽一个签号（1 到总队伍数，每队不重复）。每个赛道按签号从小到大依次路演，截止后确定最终出场顺序。换赛道不需要重抽。", "your first submission draws a unique number from 1 to the total number of teams. Each track pitches in ascending number order, finalised at the deadline. Switching tracks keeps your number.")}</li>
               <li><b>{t("提交后：", "After submitting: ")}</b>{t("让队友刷新自己的「提交作品」页面，确认看到的是最新版本。", "ask a teammate to refresh their Submit page and confirm they see the latest version.")}</li>
             </ul>
           </details>

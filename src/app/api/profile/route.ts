@@ -5,7 +5,7 @@ import { findRegistration, rows } from "@/lib/team";
 import { pick, pickMany, text } from "@/lib/validate";
 import { badCodeBlocked, recordBadCode, tooMany } from "@/lib/rateLimit";
 
-const EDITABLE = "name,phone,wechat,major,role,crew,attendance,skills,goals,intro,problem,show_in_square,show_wechat";
+const EDITABLE = "name,phone,wechat,major,role,crew,attendance,skills,skills_other,goals,goals_other,intro,problem,show_in_square,show_wechat";
 
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
@@ -47,7 +47,9 @@ export async function POST(req: Request) {
       has_team: crew !== "solo",
       attendance,
       skills: pickMany(body.skills, SKILLS),
+      skills_other: pickMany(body.skills, SKILLS).includes("other") ? text(body.skillsOther, 60) || null : null,
       goals,
+      goals_other: goals.includes("other") ? text(body.goalsOther, 80) || null : null,
       intro: text(body.intro, 200) || null,
       problem: text(body.problem, 600) || null,
       show_in_square: showInSquare,

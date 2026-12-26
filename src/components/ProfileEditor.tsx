@@ -15,7 +15,9 @@ type Profile = {
   crew: string;
   attendance: string;
   skills: string[];
+  skillsOther: string;
   goals: string[];
+  goalsOther: string;
   intro: string;
   problem: string;
   showInSquare: boolean;
@@ -34,7 +36,7 @@ export default function ProfileEditor({ code, onClose, onSaved }: { code: string
       .then((r) => r.json())
       .then(({ profile: r }) => setP({
         name: r.name, phone: r.phone ?? "", wechat: r.wechat ?? "", major: r.major ?? "", role: r.role ?? "", crew: r.crew ?? "", attendance: r.attendance ?? "",
-        skills: r.skills ?? [], goals: r.goals ?? [], intro: r.intro ?? "", problem: r.problem ?? "",
+        skills: r.skills ?? [], skillsOther: r.skills_other ?? "", goals: r.goals ?? [], goalsOther: r.goals_other ?? "", intro: r.intro ?? "", problem: r.problem ?? "",
         showInSquare: r.show_in_square, showWechat: r.show_wechat,
       }))
       .catch(() => setLoadFailed(true));
@@ -61,6 +63,8 @@ export default function ProfileEditor({ code, onClose, onSaved }: { code: string
     if (!p.phone.trim() || !p.wechat.trim()) return setError(t("手机号和微信号不能为空", "Phone and WeChat ID are required"));
     if (!p.role || !p.crew || !p.attendance) return setError(t("请选择战队位置、出发方式和参与方式", "Pick your seat, crew status and attendance"));
     if (p.goals.length === 0) return setError(t(`「最想解锁什么」请选择 1–${MAX_GOALS} 项`, `Pick 1–${MAX_GOALS} goals`));
+    if (p.skills.includes("other") && !p.skillsOther.trim()) return setError(t("「你擅长的方向」选了其他，请填写具体内容", "You picked Other under skills — please describe it"));
+    if (p.goals.includes("other") && !p.goalsOther.trim()) return setError(t("「最想解锁什么」选了其他，请填写具体内容", "You picked Other under goals — please describe it"));
     setSaving(true);
     const res = await fetch("/api/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "update", code, ...p }) }).catch(() => null);
     const data = res ? await res.json().catch(() => ({})) : {};
@@ -132,6 +136,7 @@ export default function ProfileEditor({ code, onClose, onSaved }: { code: string
 
             <Field label={t("你擅长的方向", "Your skills")}>
               <SkillChips value={p.skills} onToggle={(v) => toggle("skills", v)} label={(x) => t(x.zh, x.en)} />
+              {p.skills.includes("other") && <input className={`${inputClass} mt-3`} maxLength={60} placeholder={t("请填写你擅长的其他方向", "What else are you good at?")} value={p.skillsOther} onChange={(e) => update("skillsOther", e.target.value)} />}
             </Field>
 
             <Field label={t("一句话介绍自己", "One-line intro")}>
@@ -144,6 +149,7 @@ export default function ProfileEditor({ code, onClose, onSaved }: { code: string
 
             <Field label={t("最想解锁什么", "What you want to unlock")} required hint={t(`最多 ${MAX_GOALS} 项 · 已选 ${p.goals.length}`, `Up to ${MAX_GOALS} · ${p.goals.length} picked`)}>
               <GoalPicker value={p.goals} onToggle={(v) => toggle("goals", v, MAX_GOALS)} max={MAX_GOALS} label={(x) => t(x.zh, x.en)} />
+              {p.goals.includes("other") && <input className={`${inputClass} mt-3`} maxLength={80} placeholder={t("请填写你最想解锁的其他内容", "What else do you want to unlock?")} value={p.goalsOther} onChange={(e) => update("goalsOther", e.target.value)} />}
             </Field>
 
             <div className="rounded-2xl border border-indigo-100 bg-indigo-50/40 p-5 space-y-3">

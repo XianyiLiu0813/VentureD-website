@@ -22,8 +22,10 @@ const EMPTY = {
   crew: "",
   attendance: "",
   skills: [] as string[],
+  skillsOther: "",
   problem: "",
   goals: [] as string[],
+  goalsOther: "",
   intro: "",
   showInSquare: true,
   showWechat: true,
@@ -83,6 +85,8 @@ export default function RegisterPage() {
     setError("");
     if (!form.identity || !form.role || !form.crew || !form.attendance) return setError(errors.MISSING_FIELDS);
     if (form.goals.length === 0) return setError(errors.INVALID_GOALS);
+    if (form.skills.includes("other") && !form.skillsOther.trim()) return setError(t("「你擅长的方向」选了其他，请填写具体内容", "You picked Other under skills — please describe it"));
+    if (form.goals.includes("other") && !form.goalsOther.trim()) return setError(t("「最想解锁什么」选了其他，请填写具体内容", "You picked Other under goals — please describe it"));
     if (consentItems.some((c) => !form.consents.includes(c.value))) return setError(errors.MISSING_CONSENT);
     setSubmitting(true);
     try {
@@ -234,6 +238,9 @@ export default function RegisterPage() {
 
               <Field label={t("你擅长的方向", "Your skills")} hint={t("可多选，方便队友找到你", "Pick any — helps teammates find you")}>
                 <SkillChips value={form.skills} onToggle={(v) => toggle("skills", v)} label={(x) => t(x.zh, x.en)} />
+                {form.skills.includes("other") && (
+                  <input className={`${inputClass} mt-3`} maxLength={60} placeholder={t("请填写你擅长的其他方向", "What else are you good at?")} value={form.skillsOther} onChange={(e) => update("skillsOther", e.target.value)} />
+                )}
               </Field>
             </Section>
 
@@ -247,6 +254,9 @@ export default function RegisterPage() {
               <Field label={t("这次 VentureD，你最想解锁什么？", "What do you most want to unlock at VentureD?")} required
                 hint={t(`最多 ${MAX_GOALS} 项 · 已选 ${form.goals.length}`, `Up to ${MAX_GOALS} · ${form.goals.length} picked`)}>
                 <GoalPicker value={form.goals} onToggle={(v) => toggle("goals", v, MAX_GOALS)} max={MAX_GOALS} label={(x) => t(x.zh, x.en)} />
+                {form.goals.includes("other") && (
+                  <input className={`${inputClass} mt-3`} maxLength={80} placeholder={t("请填写你最想解锁的其他内容", "What else do you want to unlock?")} value={form.goalsOther} onChange={(e) => update("goalsOther", e.target.value)} />
+                )}
               </Field>
             </Section>
 

@@ -34,6 +34,7 @@ export const GOALS = [
   { value: "network", zh: "认识来自不同学校和城市的 Creator", en: "Meet creators from other schools and cities" },
   { value: "incubate", zh: "将项目继续孵化和落地", en: "Keep incubating the project afterwards" },
   { value: "stretch", zh: "做一件以前觉得自己做不到的事", en: "Do something I didn't think I could" },
+  { value: "other", zh: "其他", en: "Other" },
 ] as const;
 
 export const SKILLS = [
@@ -69,7 +70,7 @@ export const ORGANIZER_WECHAT = { name: "Xianyi", id: "xianyidtc" };
 export const GROUP_SIGNUP_URL = "https://mp.weixin.qq.com/s/WxEaQNDw46m_Bn9Y8ZgfzQ";
 
 export const EVENT_START = new Date("2027-01-19T00:00:00+08:00");
-export const TEAM_LOCK = new Date("2027-01-19T14:00:00+08:00");
+export const TEAM_LOCK = new Date("2027-01-21T12:00:00+08:00");
 export const SUBMISSION_DEADLINE = new Date("2027-01-21T12:00:00+08:00");
 
 export function isStudent(identity: string) {

@@ -18,6 +18,7 @@ export type ExportProject = {
   submitted_at: string | null;
   updated_at: string;
   award: string | null;
+  pitch_no: number | null;
   deckFile: string | null;
   coverFile: string | null;
   files: { name: string; size: number; url: string | null }[];
@@ -44,6 +45,7 @@ function infoText(p: ExportProject) {
     `${p.title ?? "未命名"}\n${"=".repeat(24)}\n`,
     line("一句话介绍", p.tagline),
     line("赛道", tr ? `${tr.zh} ${tr.en}` : "未选择"),
+    line("抽签号", p.pitch_no ? `#${p.pitch_no}` : null),
     line("队伍", p.teams ? `${p.teams.name}（${p.teams.code}）` : null),
     `成员：\n${members}\n`,
     line("用到的技术", p.built_with),
@@ -62,9 +64,9 @@ function infoText(p: ExportProject) {
 }
 
 function csv(projects: ExportProject[]) {
-  const header = ["赛道", "队伍码", "队名", "项目名称", "一句话介绍", "成员", "Demo视频", "演示文稿", "在线体验", "代码", "附件数", "状态", "最后修改", "评分", "评语"];
+  const header = ["赛道", "抽签号", "队伍码", "队名", "项目名称", "一句话介绍", "成员", "Demo视频", "演示文稿", "在线体验", "代码", "附件数", "状态", "最后修改", "评分", "评语"];
   const rows = projects.map((p) => [
-    trackOf(p.track)?.zh ?? "未选", p.teams?.code ?? "", p.teams?.name ?? "", p.title ?? "", p.tagline ?? "",
+    trackOf(p.track)?.zh ?? "未选", p.pitch_no ?? "", p.teams?.code ?? "", p.teams?.name ?? "", p.title ?? "", p.tagline ?? "",
     p.teams?.team_members.map((m) => m.registrations.name).join("、") ?? "",
     p.video_url ?? "", p.deck_path ? "见文件夹 PDF" : p.deck_url ?? "", p.demo_url ?? "", p.repo_url ?? "", p.files?.length ?? 0,
     p.status === "submitted" ? "已提交" : "草稿", time(p.updated_at), "", "",
@@ -81,12 +83,19 @@ async function fetchBytes(url: string) {
 export async function buildZip(projects: ExportProject[], rootName: string, onProgress: (done: number, total: number) => void) {
   const files: Record<string, Uint8Array | [Uint8Array, { level: 0 }]> = {};
   const failures: string[] = [];
-  const sorted = [...projects].sort((a, b) => (a.track ?? "").localeCompare(b.track ?? "") || (a.teams?.code ?? "").localeCompare(b.teams?.code ?? ""));
+  const sorted = [...projects].sort((a, b) => (a.track ?? "").localeCompare(b.track ?? "") || (a.pitch_no ?? 9999) - (b.pitch_no ?? 9999) || (a.teams?.code ?? "").localeCompare(b.teams?.code ?? ""));
 
+  const rankInTrack = new Map<string, number>();
   for (let i = 0; i < sorted.length; i++) {
     const p = sorted[i];
     const trackFolder = trackOf(p.track)?.folder ?? UNTRACKED;
-    const dir = `${rootName}/${trackFolder}/${safe(`${p.teams?.code ?? ""} ${p.teams?.name ?? ""} - ${p.title ?? "未命名"}`, 80)}`;
+    let pitch = "";
+    if (p.pitch_no) {
+      const rank = (rankInTrack.get(p.track ?? "") ?? 0) + 1;
+      rankInTrack.set(p.track ?? "", rank);
+      pitch = `第${String(rank).padStart(2, "0")}位 `;
+    }
+    const dir = `${rootName}/${trackFolder}/${safe(`${pitch}${p.teams?.code ?? ""} ${p.teams?.name ?? ""} - ${p.title ?? "未命名"}`, 80)}`;
     files[`${dir}/项目信息.txt`] = strToU8(infoText(p));
 
     if (p.coverFile && p.cover_path) {

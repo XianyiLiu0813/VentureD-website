@@ -4,6 +4,7 @@ import { clearSetting, getPhase, setSetting } from "@/lib/settings";
 import { UUID, rows } from "@/lib/team";
 import { text } from "@/lib/validate";
 import { attachmentLink, listAttachments } from "@/lib/attachments";
+import { redrawPitchNumbers } from "@/lib/pitch";
 
 export async function GET(req: Request) {
   const denied = await requireAdmin(req);
@@ -11,7 +12,7 @@ export async function GET(req: Request) {
   const [phase, teams] = await Promise.all([
     getPhase(),
     rows(
-      "teams?select=id,code,name,team_members(registrations(name,attendance)),submissions(title,track,tagline,description,built_with,video_url,demo_url,repo_url,deck_url,deck_path,cover_path,status,submitted_at,updated_at,award,hidden)&order=created_at.asc"
+      "teams?select=id,code,name,team_members(registrations(name,attendance)),submissions(title,track,tagline,description,built_with,video_url,demo_url,repo_url,deck_url,deck_path,cover_path,status,submitted_at,updated_at,award,hidden,pitch_no)&order=created_at.asc"
     ),
   ]);
   return Response.json({ phase, teams });
@@ -39,12 +40,12 @@ export async function POST(req: Request) {
     type ExportRow = {
       team_id: string; title: string | null; track: string | null; tagline: string | null; description: string | null; built_with: string | null;
       video_url: string | null; demo_url: string | null; repo_url: string | null; deck_url: string | null; deck_path: string | null; cover_path: string | null;
-      status: string; submitted_at: string | null; updated_at: string; award: string | null;
+      status: string; submitted_at: string | null; updated_at: string; award: string | null; pitch_no: number | null;
       teams: { code: string; name: string; team_members: { registrations: { name: string; wechat: string; phone: string; organization: string } }[] } | null;
     };
-    const status = body.includeDrafts ? "" : "&status=eq.submitted";
+    const status = (body.includeDrafts ? "" : "&status=eq.submitted") + (UUID.test(String(body.teamId ?? "")) ? `&team_id=eq.${body.teamId}` : "");
     const list = await rows<ExportRow>(
-      `submissions?select=team_id,title,track,tagline,description,built_with,video_url,demo_url,repo_url,deck_url,deck_path,cover_path,status,submitted_at,updated_at,award,teams(code,name,team_members(registrations(name,wechat,phone,organization)))${status}`
+      `submissions?select=team_id,title,track,tagline,description,built_with,video_url,demo_url,repo_url,deck_url,deck_path,cover_path,status,submitted_at,updated_at,award,pitch_no,teams(code,name,team_members(registrations(name,wechat,phone,organization)))${status}`
     );
     const projects = await Promise.all(list.map(async (s) => ({
       ...s,
@@ -54,6 +55,10 @@ export async function POST(req: Request) {
       files: await Promise.all((await listAttachments(s.team_id).catch(() => [])).map(async (a) => ({ ...a, url: await attachmentLink(a, 7 * 24 * 3600) }))),
     })));
     return Response.json({ projects });
+  }
+
+  if (body.action === "redraw") {
+    return (await redrawPitchNumbers()) ? Response.json({ ok: true }) : Response.json({ error: "SERVER" }, { status: 500 });
   }
 
   if (body.action === "files") {
