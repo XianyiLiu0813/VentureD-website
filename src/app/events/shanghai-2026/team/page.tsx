@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 import { ATTENDANCE, MIN_ONSITE, ROLES, SKILLS } from "@/lib/hackathon";
 import ParticipantShell, { inputClass, readSavedCode, saveCode } from "@/components/ParticipantShell";
+import PreTeamNotice from "@/components/PreTeamNotice";
 import ParticipantTicket from "@/components/ParticipantTicket";
 import JoinGroupCard from "@/components/JoinGroupCard";
 import ProfileEditor from "@/components/ProfileEditor";
@@ -79,7 +80,8 @@ export default function TeamPage() {
   }
 
   return (
-    <ParticipantShell title={t("我的队伍", "My Team")} subtitle={t(`每队最多 3 人，至少 ${MIN_ONSITE} 人全程线下 · 用队伍码邀请队友`, `Up to 3 per team, ${MIN_ONSITE}+ on-site full-time · Invite with your team code`)}>
+    <ParticipantShell title={t("我的队伍 · 预组队", "My Team · Pre-teaming")} subtitle={t(`每队最多 3 人，至少 ${MIN_ONSITE} 人全程线下 · 用队伍码邀请队友`, `Up to 3 per team, ${MIN_ONSITE}+ on-site full-time · Invite with your team code`)}>
+      <PreTeamNotice />
       {booting ? (
         <div className={`${card} p-10`}><p className="text-center text-sm text-gray-400">{t("加载中…", "Loading…")}</p></div>
       ) : !state ? (

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 import ParticipantShell, { inputClass } from "@/components/ParticipantShell";
 import { ChoiceCard, Field } from "@/components/FormBits";
-import { TRACKS } from "@/lib/hackathon";
+import { ATTACHMENT_KINDS, MAX_ATTACHMENTS, TRACKS, attachmentKind } from "@/lib/hackathon";
 import { useSavedCode } from "@/lib/participantCode";
 
 type Fields = {
@@ -21,10 +21,12 @@ type Fields = {
   cover_path: string;
 };
 type ServerSubmission = Partial<Record<keyof Fields, string | null>> & { status: "draft" | "submitted"; submitted_at: string | null; updated_at: string; cover_url: string | null };
+type Attachment = { path: string; name: string; size: number; uploadedAt: string };
 type Phase = { open: boolean; closed: boolean; deadline: string; galleryOpen: boolean };
 type Loaded = {
   me: { name: string; code: string };
   team: { name: string; members: { name: string; attendance: string | null }[]; onsite: number; minOnsite: number } | null;
+  files?: Attachment[];
   submission: ServerSubmission | null;
   phase: Phase;
   serverTime: string;
@@ -57,11 +59,11 @@ async function compressImage(file: File): Promise<Blob> {
   return (await encode("image/jpeg", 0.85))!;
 }
 
-function uploadWithProgress(url: string, file: File, onProgress: (p: number) => void) {
+function uploadWithProgress(url: string, file: File, onProgress: (p: number) => void, contentType = "application/pdf") {
   return new Promise<void>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open("PUT", url);
-    xhr.setRequestHeader("Content-Type", "application/pdf");
+    xhr.setRequestHeader("Content-Type", contentType);
     xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total);
     xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error(String(xhr.status))));
     xhr.onerror = () => reject(new Error("network"));
@@ -80,7 +82,7 @@ export default function SubmitPage() {
   const [submittedAt, setSubmittedAt] = useState<string | null>(null);
   const [coverPreview, setCoverPreview] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
-  const [busy, setBusy] = useState<"" | "save" | "submit" | "cover" | "deck">("");
+  const [busy, setBusy] = useState<"" | "save" | "submit" | "cover" | "deck" | "file">("");
   const [deckProgress, setDeckProgress] = useState(0);
   const [message, setMessage] = useState<{ kind: "ok" | "error" | "warn"; text: string } | null>(null);
   const [conflict, setConflict] = useState<ServerSubmission | null>(null);
@@ -88,6 +90,9 @@ export default function SubmitPage() {
   const [clockOffset, setClockOffset] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   const deckInput = useRef<HTMLInputElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [files, setFiles] = useState<Attachment[]>([]);
+  const [fileProgress, setFileProgress] = useState(0);
 
   const errors: Record<string, string> = {
     INVALID_CODE: t("参赛码无效，请到「我的队伍」重新输入", "Invalid code — re-enter it on My Team"),
@@ -115,6 +120,7 @@ export default function SubmitPage() {
       .then(({ ok, body }) => {
         if (!ok) return setLoadError(body.error);
         setData(body);
+        setFiles(body.files ?? []);
         setClockOffset(new Date(body.serverTime).getTime() - Date.now());
         apply(body.submission);
         try {
@@ -160,9 +166,9 @@ export default function SubmitPage() {
     if (!form.track) m.push(t("参赛赛道", "Track"));
     if (!form.tagline.trim()) m.push(t("一句话介绍", "Tagline"));
     if (form.description.trim().length < 30) m.push(t("项目介绍（至少 30 字）", "Description (30+ chars)"));
-    if (!form.video_url.trim() && !form.deck_path && !form.deck_url.trim()) m.push(t("Demo 视频或演示文稿（至少一项）", "Demo video or deck (at least one)"));
+    if (!form.video_url.trim() && !form.deck_path && !form.deck_url.trim() && files.length === 0) m.push(t("Demo 视频、演示文稿或附件（至少一项）", "Demo video, deck or a file (at least one)"));
     return m;
-  }, [form, t]);
+  }, [form, files, t]);
 
   async function save(submit: boolean, overrideBase?: string | null) {
     if (!code) return;
@@ -240,6 +246,39 @@ export default function SubmitPage() {
     }
   }
 
+  async function uploadFile(file: File) {
+    if (!code) return;
+    const kind = attachmentKind(file.name);
+    if (!kind) return setMessage({ kind: "error", text: t("不支持这种文件。支持：视频 mp4/mov、PDF、PPT、Keynote、Word、Excel、zip/rar/7z 压缩包。", "Unsupported file. Allowed: mp4/mov video, PDF, PPT, Keynote, Word, Excel, zip/rar/7z.") });
+    if (file.size > kind.maxMB * 1024 * 1024) return setMessage({ kind: "error", text: t(`${kind.zh}最大 ${kind.maxMB}MB。文件太大的话，请上传到网盘或 B 站后填链接。`, `${kind.en} files are limited to ${kind.maxMB}MB — upload to a cloud drive or Bilibili and paste the link instead.`) });
+    if (files.length >= MAX_ATTACHMENTS) return setMessage({ kind: "error", text: t(`每队最多 ${MAX_ATTACHMENTS} 个附件，请先删掉不需要的`, `Up to ${MAX_ATTACHMENTS} files per team — remove one first`) });
+    setBusy("file");
+    setFileProgress(0);
+    setMessage(null);
+    try {
+      const res = await fetch("/api/submission", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "file_upload_url", code, name: file.name, size: file.size }) });
+      const d = await res.json();
+      if (!res.ok) throw new Error(d.error);
+      await uploadWithProgress(d.uploadUrl, file, setFileProgress, d.contentType);
+      setFiles((list) => [...list, { path: d.path, name: file.name, size: file.size, uploadedAt: new Date().toISOString() }]);
+      setMessage({ kind: "ok", text: t("附件已上传，队友刷新页面就能看到。", "File uploaded — teammates see it after a refresh.") });
+    } catch (e) {
+      const err = (e as Error).message;
+      setMessage({ kind: "error", text: err === "CLOSED" ? errors.CLOSED : err === "TOO_MANY_FILES" ? t(`每队最多 ${MAX_ATTACHMENTS} 个附件`, `Up to ${MAX_ATTACHMENTS} files per team`) : t("上传失败。网络不稳定时，可以先传到网盘或 B 站，再把链接填在上面。", "Upload failed. On a shaky connection, use a cloud drive or Bilibili and paste the link above.") });
+    } finally {
+      setBusy("");
+      if (fileInput.current) fileInput.current.value = "";
+    }
+  }
+
+  async function removeFile(path: string) {
+    if (!code || !confirm(t("确定删除这个附件吗？", "Delete this file?"))) return;
+    const res = await fetch("/api/submission", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "file_delete", code, path }) }).catch(() => null);
+    const d = res ? await res.json().catch(() => ({})) : {};
+    if (res?.ok) setFiles(d.files);
+    else setMessage({ kind: "error", text: d.error === "CLOSED" ? errors.CLOSED : t("删除失败，请稍后再试", "Couldn't delete — try again") });
+  }
+
   const phase = data?.phase;
   const deadlineMs = phase ? new Date(phase.deadline).getTime() : 0;
   const remaining = deadlineMs - (now + clockOffset);
@@ -281,7 +320,7 @@ export default function SubmitPage() {
               t("项目名称和一句话介绍", "Project name and one-line tagline"),
               t("项目介绍：解决什么问题、为谁解决、怎么做到的、完成到什么程度", "Description: the problem, who it's for, how it works, how far you got"),
               t("一张封面图（建议 16:9 横图）", "A cover image (16:9 landscape works best)"),
-              t("Demo 视频链接（请用 B 站、腾讯视频或国内网盘，YouTube 在国内打不开）或演示文稿 PDF（不超过 20MB）", "A demo video link (Bilibili, Tencent Video or a China-accessible drive — YouTube is blocked in China) or a slide deck PDF (max 20MB)"),
+              t("Demo 视频、演示文稿或附件至少一项：视频可填 B 站 / 腾讯视频 / 国内网盘链接，也可直接上传；PPT、Word、PDF、代码压缩包都能上传", "At least one of: demo video, deck or files — paste a Bilibili / Tencent Video / drive link or upload directly; PPT, Word, PDF and code archives can be uploaded too"),
               t("选填：在线体验链接、代码仓库", "Optional: live demo link, code repository"),
             ].map((x) => <li key={x} className="flex gap-2.5"><span className="text-indigo-400">◆</span>{x}</li>)}
           </ul>
@@ -317,9 +356,9 @@ export default function SubmitPage() {
             </summary>
             <ul className="px-6 pb-5 space-y-2.5 text-sm text-gray-700 leading-relaxed">
               <li><b>{t("尽早提交一版：", "Submit early: ")}</b>{t(`建议在 ${deadlineText} 截止前至少 1 小时先「正式提交」一次，之后到截止前都还能继续修改。截止前现场网络会非常拥堵，最后几分钟可能传不上去。`, `submit at least an hour before the ${deadlineText} deadline — you can keep editing afterwards. The venue network gets very busy at the end.`)}</li>
-              <li><b>{t("Demo 视频：", "Demo video: ")}</b>{t("请上传到 B 站、腾讯视频或国内网盘后填链接。YouTube、Google Drive 在国内打不开，评委可能看不到。", "upload to Bilibili, Tencent Video or a China-accessible drive. YouTube and Google Drive don't open in mainland China, so judges may not see them.")}</li>
+              <li><b>{t("Demo 视频：", "Demo video: ")}</b>{t("可以直接在「附件」上传（≤500MB），也可以传到 B 站、腾讯视频或国内网盘后填链接。YouTube、Google Drive 在国内打不开，评委可能看不到。", "upload it under Files (≤500MB), or put it on Bilibili, Tencent Video or a China-accessible drive and paste the link. YouTube and Google Drive don't open in mainland China.")}</li>
               <li><b>{t("演示文稿：", "Slide deck: ")}</b>{t("直接上传 PDF 最稳妥。用链接的话，请用腾讯文档、飞书或金山文档，并把权限设为「任何人可查看」。", "uploading a PDF is safest. If you use a link, use Tencent Docs, Feishu or Kingsoft Docs and set it to “anyone can view”.")}</li>
-              <li><b>{t("网络不好时：", "On a shaky connection: ")}</b>{t("PDF 传不上去，可以先传到网盘再填链接；视频不要直接上传到这里，只填链接。", "if the PDF won't upload, put it on a cloud drive and paste the link. Never upload videos here — links only.")}</li>
+              <li><b>{t("网络不好时：", "On a shaky connection: ")}</b>{t("截止前现场网络很挤，大视频建议提前上传，或改用网盘 / B 站链接。", "the venue network is crowded near the deadline — upload big videos early, or use a drive / Bilibili link.")}</li>
               <li><b>{t("截止时间：", "Deadline: ")}</b>{t(`以服务器的北京时间为准，${deadlineText} 一到自动锁定，之后无法再修改。`, `server time (Beijing) is final — at ${deadlineText} submissions lock automatically.`)}</li>
               <li><b>{t("提交后：", "After submitting: ")}</b>{t("让队友刷新自己的「提交作品」页面，确认看到的是最新版本。", "ask a teammate to refresh their Submit page and confirm they see the latest version.")}</li>
             </ul>
@@ -384,7 +423,7 @@ export default function SubmitPage() {
               </Field>
 
               <div className="rounded-2xl border border-gray-100 p-5 space-y-5">
-                <p className="text-sm font-bold text-[#0f0e2a]">{t("Demo 视频和演示文稿", "Demo video and deck")}<span className="text-orange-500 ml-0.5">*</span>
+                <p className="text-sm font-bold text-[#0f0e2a]">{t("Demo 视频、演示文稿和附件", "Demo video, deck and files")}<span className="text-orange-500 ml-0.5">*</span>
                   <span className="ml-2 text-xs font-semibold text-gray-400">{t("至少提供一项", "At least one")}</span></p>
                 <Field label={t("Demo 视频链接", "Demo video link")} hint={t("B 站 / 腾讯视频 / 国内网盘", "Bilibili / Tencent Video / China-accessible drive")}>
                   <input className={inputClass} type="url" maxLength={300} value={form.video_url} onChange={(e) => update("video_url", e.target.value)} placeholder="https://" />
@@ -405,6 +444,32 @@ export default function SubmitPage() {
                     </div>
                     {busy === "deck" && <div className="h-1.5 rounded-full bg-indigo-50 overflow-hidden"><div className="h-full bg-indigo-500 transition-all" style={{ width: `${deckProgress * 100}%` }} /></div>}
                     <input className={inputClass} type="url" maxLength={300} value={form.deck_url} onChange={(e) => update("deck_url", e.target.value)} placeholder={t("或填写链接：腾讯文档 / 飞书 / 金山文档（设为任何人可查看）", "Or a link: Tencent Docs / Feishu / Kingsoft Docs (anyone can view)")} />
+                  </div>
+                </Field>
+                <Field label={t("附件", "Files")} hint={t(`视频 ≤${ATTACHMENT_KINDS[0].maxMB}MB · 其他 ≤${ATTACHMENT_KINDS[1].maxMB}MB · 最多 ${MAX_ATTACHMENTS} 个`, `Video ≤${ATTACHMENT_KINDS[0].maxMB}MB · others ≤${ATTACHMENT_KINDS[1].maxMB}MB · up to ${MAX_ATTACHMENTS}`)}>
+                  <div className="space-y-3">
+                    <p className="text-xs text-gray-500 leading-relaxed">{t("可上传 Demo 视频（mp4/mov）、PPT / Keynote、Word、Excel、PDF、代码压缩包（zip/rar/7z）。上传后立即保存，队友刷新就能看到，不需要再点「保存」。", "Upload demo videos (mp4/mov), PPT / Keynote, Word, Excel, PDF or code archives (zip/rar/7z). Files are saved right away — no need to press Save.")}</p>
+                    {files.length > 0 && (
+                      <ul className="space-y-2">
+                        {files.map((f) => (
+                          <li key={f.path} className="flex items-center justify-between gap-3 rounded-xl border border-gray-100 px-4 py-2.5 text-sm">
+                            <a href={`/api/files/${f.path}?code=${encodeURIComponent(code ?? "")}`} target="_blank" rel="noreferrer" className="truncate font-semibold text-[#0f0e2a] hover:text-indigo-600">
+                              {f.name} <span className="text-xs font-normal text-gray-400">{(f.size / 1024 / 1024).toFixed(1)}MB</span>
+                            </a>
+                            {!locked && <button type="button" onClick={() => removeFile(f.path)} className="shrink-0 text-xs text-gray-400 hover:text-red-600">{t("删除", "Remove")}</button>}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {!locked && files.length < MAX_ATTACHMENTS && (
+                      <label className={`inline-block rounded-full border border-indigo-200 px-5 py-2.5 text-sm font-bold text-indigo-600 ${busy ? "opacity-50" : "cursor-pointer hover:bg-indigo-50"}`}>
+                        {busy === "file" ? `${t("上传中", "Uploading")} ${Math.round(fileProgress * 100)}%` : t("+ 上传附件", "+ Upload a file")}
+                        <input ref={fileInput} type="file" className="hidden" disabled={!!busy}
+                          accept={ATTACHMENT_KINDS.flatMap((k) => k.exts.map((e) => `.${e}`)).join(",")}
+                          onChange={(e) => e.target.files?.[0] && uploadFile(e.target.files[0])} />
+                      </label>
+                    )}
+                    {busy === "file" && <div className="h-1.5 rounded-full bg-indigo-50 overflow-hidden"><div className="h-full bg-indigo-500 transition-all" style={{ width: `${fileProgress * 100}%` }} /></div>}
                   </div>
                 </Field>
               </div>

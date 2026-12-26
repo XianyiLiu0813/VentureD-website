@@ -2,6 +2,7 @@ import { signedDownloadUrl, storage } from "@/lib/supabase";
 import { getPhase } from "@/lib/settings";
 import { findRegistration, teamIdOf } from "@/lib/team";
 import { loadSubmission } from "@/lib/submission";
+import { attachmentFromPath, attachmentLink } from "@/lib/attachments";
 
 export async function GET(req: Request, { params }: { params: Promise<{ path: string[] }> }) {
   const parts = (await params).path;
@@ -37,6 +38,16 @@ export async function GET(req: Request, { params }: { params: Promise<{ path: st
     const signed = await signedDownloadUrl(`submissions/${path}`);
     if (!signed) return new Response("Not found", { status: 404 });
     return Response.redirect(signed, 302);
+  }
+
+  // Extra files (video, docs, code) are visible to the team only; organizers get links through the admin API.
+  const attachment = attachmentFromPath(path);
+  if (attachment) {
+    const code = new URL(req.url).searchParams.get("code");
+    const me = code ? await findRegistration(code) : null;
+    if (!me || (await teamIdOf(me.id)) !== path.split("/")[1]) return new Response("Forbidden", { status: 403 });
+    const link = await attachmentLink(attachment, 600);
+    return link ? Response.redirect(link, 302) : new Response("Not found", { status: 404 });
   }
 
   return new Response("Not found", { status: 404 });

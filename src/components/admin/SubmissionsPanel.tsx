@@ -45,6 +45,7 @@ export default function SubmissionsPanel({ password }: { password: string }) {
   const [trackFilter, setTrackFilter] = useState("");
   const [includeDrafts, setIncludeDrafts] = useState(false);
   const [exporting, setExporting] = useState("");
+  const [filesFor, setFilesFor] = useState<{ team: string; files: { name: string; size: number; url: string | null }[] | null } | null>(null);
   const headers = { "x-admin-password": password, "Content-Type": "application/json" };
 
   async function load() {
@@ -93,6 +94,12 @@ export default function SubmissionsPanel({ password }: { password: string }) {
     if (d?.url) window.open(d.url, "_blank", "noopener");
   }
 
+  async function openFiles(teamId: string, teamName: string) {
+    setFilesFor({ team: teamName, files: null });
+    const d = await post({ action: "files", teamId });
+    setFilesFor({ team: teamName, files: d?.files ?? [] });
+  }
+
   async function exportZip(track: string) {
     const label = track ? TRACKS.find((x) => x.value === track)!.zh : "全部赛道";
     setExporting(`${label}：准备中…`);
@@ -139,6 +146,24 @@ export default function SubmissionsPanel({ password }: { password: string }) {
 
   return (
     <div className="space-y-6">
+      {filesFor && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-[#0f0e2a]/50" onClick={() => setFilesFor(null)}>
+          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-4">
+              <p className="font-black">{filesFor.team} · 附件</p>
+              <button onClick={() => setFilesFor(null)} className="text-2xl leading-none text-gray-300 hover:text-gray-500">×</button>
+            </div>
+            {!filesFor.files ? <p className="text-sm text-gray-400">加载中…</p>
+              : filesFor.files.length === 0 ? <p className="text-sm text-gray-400">没有上传附件</p>
+              : <ul className="space-y-2">{filesFor.files.map((f) => (
+                  <li key={f.name + f.size} className="flex items-center justify-between gap-3 rounded-xl border border-gray-100 px-4 py-2.5 text-sm">
+                    <span className="truncate">{f.name} <span className="text-xs text-gray-400">{(f.size / 1024 / 1024).toFixed(1)}MB</span></span>
+                    {f.url && <a href={f.url} className="shrink-0 font-bold text-indigo-600">下载</a>}
+                  </li>
+                ))}</ul>}
+          </div>
+        </div>
+      )}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-black text-2xl text-[#0f0e2a]">作品</h1>
@@ -241,6 +266,7 @@ export default function SubmissionsPanel({ password }: { password: string }) {
                     {s?.deck_url && <a href={s.deck_url} target="_blank" rel="noreferrer" className="text-indigo-600">文稿</a>}
                     {s?.demo_url && <a href={s.demo_url} target="_blank" rel="noreferrer" className="text-indigo-600">体验</a>}
                     {s?.repo_url && <a href={s.repo_url} target="_blank" rel="noreferrer" className="text-indigo-600">代码</a>}
+                    {s && <button onClick={() => openFiles(t.id, t.name)} className="text-indigo-600">附件</button>}
                   </td>
                   <td className="px-4 py-3 text-xs text-gray-400 whitespace-nowrap">{time(s?.updated_at ?? null)}</td>
                   <td className="px-4 py-3">

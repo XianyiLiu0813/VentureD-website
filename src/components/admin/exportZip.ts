@@ -20,6 +20,7 @@ export type ExportProject = {
   award: string | null;
   deckFile: string | null;
   coverFile: string | null;
+  files: { name: string; size: number; url: string | null }[];
   teams: { code: string; name: string; team_members: { registrations: { name: string; wechat: string; phone: string; organization: string } }[] } | null;
 };
 
@@ -30,6 +31,10 @@ const safe = (s: string, max = 60) => s.replace(/[\\/:*?"<>|\n\r\t]+/g, " ").rep
 const shortcut = (url: string) => strToU8(`[InternetShortcut]\r\nURL=${url}\r\n`);
 const time = (iso: string | null) => (iso ? new Date(iso).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", hour12: false }) : "");
 const trackOf = (v: string | null) => TRACKS.find((t) => t.value === v);
+// Files above this size (and all videos) stay out of the ZIP so the browser doesn't run out of memory; they become 7-day links.
+const ZIP_MAX_BYTES = 25 * 1024 * 1024;
+const isVideo = (name: string) => /\.(mp4|mov|m4v|webm)$/i.test(name);
+const mb = (n: number) => `${(n / 1024 / 1024).toFixed(1)}MB`;
 
 function infoText(p: ExportProject) {
   const tr = trackOf(p.track);
@@ -46,6 +51,7 @@ function infoText(p: ExportProject) {
     line("演示文稿链接", p.deck_url),
     p.deck_path ? "演示文稿：见「演示文稿」文件夹里的 PDF\n" : "",
     line("在线体验", p.demo_url),
+    p.files?.length ? `附件（${p.files.length} 个）：\n${p.files.map((f) => `  - ${f.name}（${mb(f.size)}）`).join("\n")}\n` : "",
     line("代码仓库", p.repo_url),
     line("状态", p.status === "submitted" ? "已提交" : "草稿（未正式提交）"),
     line("首次提交", time(p.submitted_at)),
@@ -56,11 +62,11 @@ function infoText(p: ExportProject) {
 }
 
 function csv(projects: ExportProject[]) {
-  const header = ["赛道", "队伍码", "队名", "项目名称", "一句话介绍", "成员", "Demo视频", "演示文稿", "在线体验", "代码", "状态", "最后修改", "评分", "评语"];
+  const header = ["赛道", "队伍码", "队名", "项目名称", "一句话介绍", "成员", "Demo视频", "演示文稿", "在线体验", "代码", "附件数", "状态", "最后修改", "评分", "评语"];
   const rows = projects.map((p) => [
     trackOf(p.track)?.zh ?? "未选", p.teams?.code ?? "", p.teams?.name ?? "", p.title ?? "", p.tagline ?? "",
     p.teams?.team_members.map((m) => m.registrations.name).join("、") ?? "",
-    p.video_url ?? "", p.deck_path ? "见文件夹 PDF" : p.deck_url ?? "", p.demo_url ?? "", p.repo_url ?? "",
+    p.video_url ?? "", p.deck_path ? "见文件夹 PDF" : p.deck_url ?? "", p.demo_url ?? "", p.repo_url ?? "", p.files?.length ?? 0,
     p.status === "submitted" ? "已提交" : "草稿", time(p.updated_at), "", "",
   ]);
   return BOM + [header, ...rows].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
@@ -91,6 +97,14 @@ export async function buildZip(projects: ExportProject[], rootName: string, onPr
       try { files[`${dir}/演示文稿/${safe(p.title ?? "演示文稿")}.pdf`] = [await fetchBytes(p.deckFile), { level: 0 }]; }
       catch { failures.push(`${p.title} 的 PDF`); }
     }
+    const linked: string[] = [];
+    for (const f of p.files ?? []) {
+      if (!f.url) { failures.push(`${p.title} 的附件 ${f.name}`); continue; }
+      if (f.size > ZIP_MAX_BYTES || isVideo(f.name)) { linked.push(`${f.name}（${mb(f.size)}）\n${f.url}\n`); continue; }
+      try { files[`${dir}/附件/${safe(f.name, 80)}`] = [await fetchBytes(f.url), { level: 0 }]; }
+      catch { failures.push(`${p.title} 的附件 ${f.name}`); }
+    }
+    if (linked.length) files[`${dir}/附件/附件下载链接.txt`] = strToU8(BOM + "视频和大文件没有打包进 ZIP，请复制链接到浏览器下载（7 天内有效）：\n\n" + linked.join("\n"));
     if (p.deck_url) files[`${dir}/演示文稿/打开文稿链接.url`] = shortcut(p.deck_url);
     if (p.video_url) files[`${dir}/Demo视频/打开视频.url`] = shortcut(p.video_url);
     if (p.repo_url) files[`${dir}/代码/打开代码仓库.url`] = shortcut(p.repo_url);

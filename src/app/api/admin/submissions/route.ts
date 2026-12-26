@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/admin";
 import { clearSetting, getPhase, setSetting } from "@/lib/settings";
 import { UUID, rows } from "@/lib/team";
 import { text } from "@/lib/validate";
+import { attachmentLink, listAttachments } from "@/lib/attachments";
 
 export async function GET(req: Request) {
   const denied = await requireAdmin(req);
@@ -49,8 +50,17 @@ export async function POST(req: Request) {
       ...s,
       deckFile: s.deck_path ? await signedDownloadUrl(`submissions/${s.deck_path}`, 3600) : null,
       coverFile: s.cover_path ? await signedDownloadUrl(`submissions/${s.cover_path}`, 3600) : null,
+      // 7-day links: big files (videos) are not packed into the ZIP, judges open them from 附件下载链接.txt.
+      files: await Promise.all((await listAttachments(s.team_id).catch(() => [])).map(async (a) => ({ ...a, url: await attachmentLink(a, 7 * 24 * 3600) }))),
     })));
     return Response.json({ projects });
+  }
+
+  if (body.action === "files") {
+    const teamId = String(body.teamId ?? "");
+    if (!UUID.test(teamId)) return Response.json({ error: "INVALID" }, { status: 400 });
+    const files = await Promise.all((await listAttachments(teamId)).map(async (a) => ({ ...a, url: await attachmentLink(a, 3600) })));
+    return Response.json({ files });
   }
 
   if (body.action === "deck_link") {

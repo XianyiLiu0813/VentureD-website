@@ -5,6 +5,7 @@ import { onsiteCount } from "@/lib/team";
 import { SUBMISSION_COLUMNS, type Submission, coverUrl, loadContext, loadSubmission, missingForSubmit } from "@/lib/submission";
 import { pick, text } from "@/lib/validate";
 import { badCodeBlocked, recordBadCode, tooMany } from "@/lib/rateLimit";
+import { attachmentUploadUrl, deleteAttachment, listAttachments } from "@/lib/attachments";
 
 const fail = (error: string, status = 400, extra: Record<string, unknown> = {}) => Response.json({ error, ...extra }, { status });
 const withCover = (s: Submission | null) => s && { ...s, cover_url: coverUrl(s.cover_path) };
@@ -43,7 +44,9 @@ export async function POST(req: Request) {
   const { me, team } = ctx;
 
   if (body.action === "get") {
+    const files = await listAttachments(team.id).catch(() => []);
     return Response.json({
+      files,
       me: { name: me.name, code: me.code },
       team: { name: team.name, members: team.members, onsite: onsiteCount(team.members), minOnsite: MIN_ONSITE },
       submission: withCover(ctx.submission),
@@ -60,6 +63,17 @@ export async function POST(req: Request) {
     return Response.json({ uploadUrl: await signedUploadUrl(`submissions/${path}`), path });
   }
 
+  if (body.action === "file_upload_url") {
+    const r = await attachmentUploadUrl(team.id, body.name, body.size);
+    if ("error" in r) return fail(r.error!, 400, "maxMB" in r ? { maxMB: r.maxMB } : {});
+    return Response.json(r);
+  }
+
+  if (body.action === "file_delete") {
+    if (!(await deleteAttachment(team.id, body.path))) return fail("INVALID");
+    return Response.json({ files: await listAttachments(team.id) });
+  }
+
   if (body.action !== "save") return fail("INVALID");
 
   const cleaned = cleanFields(body, team.id);
@@ -74,7 +88,8 @@ export async function POST(req: Request) {
   const now = new Date().toISOString();
   const submit = body.submit === true || existing?.status === "submitted";
   if (submit) {
-    const missing = missingForSubmit(fields);
+    const fileCount = (await listAttachments(team.id).catch(() => [])).length;
+    const missing = missingForSubmit(fields, fileCount);
     if (missing.length) return fail("INCOMPLETE", 400, { missing });
   }
   const row = {

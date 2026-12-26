@@ -177,7 +177,7 @@ export default function Shanghai2026Page() {
             </Link>
             <Link href="/events/shanghai-2026/teammates" className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-sm font-bold transition-all hover:bg-white/10"
               style={{ border: "1.5px solid rgba(255,255,255,0.18)", color: "rgba(255,255,255,0.8)" }}>
-              {t("找队友广场", "Find Teammates")} →
+              {t("找队友 · 预组队", "Find Teammates · Pre-teaming")} →
             </Link>
           </div>
           <Link href="/events/shanghai-2026/team" className="mt-5 self-start text-sm font-semibold text-white/50 hover:text-white/80 transition-colors">

@@ -64,7 +64,7 @@ export const TRACKS = [
 export const MAX_TEAM_SIZE = 3;
 export const MIN_ONSITE = 2;
 export const MAX_GOALS = 3;
-export const ORGANIZER_WECHAT = { name: "Andy", id: "lzs_andy" };
+export const ORGANIZER_WECHAT = { name: "Xianyi", id: "xianyidtc" };
 // Official account article whose sign-up link admits people to the participant WeChat group.
 export const GROUP_SIGNUP_URL = "https://mp.weixin.qq.com/s/WxEaQNDw46m_Bn9Y8ZgfzQ";
 
@@ -74,4 +74,26 @@ export const SUBMISSION_DEADLINE = new Date("2027-01-21T12:00:00+08:00");
 
 export function isStudent(identity: string) {
   return IDENTITIES.some((i) => i.value === identity && i.student);
+}
+
+// Extra submission files (video, slides, docs, code). Stored under files/{teamId}/ in the private bucket.
+export const ATTACHMENT_KINDS = [
+  { value: "video", zh: "视频", en: "Video", exts: ["mp4", "mov", "m4v", "webm"], maxMB: 500 },
+  { value: "doc", zh: "文档 / 演示文稿", en: "Docs & slides", exts: ["pdf", "ppt", "pptx", "key", "doc", "docx", "xls", "xlsx", "txt", "md"], maxMB: 50 },
+  { value: "code", zh: "代码 / 压缩包", en: "Code & archives", exts: ["zip", "rar", "7z", "tar", "gz", "tgz"], maxMB: 50 },
+] as const;
+export const MAX_ATTACHMENTS = 10;
+
+const MIME_BY_EXT: Record<string, string> = {
+  mp4: "video/mp4", mov: "video/quicktime", m4v: "video/x-m4v", webm: "video/webm",
+  pdf: "application/pdf", ppt: "application/vnd.ms-powerpoint", pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  key: "application/vnd.apple.keynote", doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  xls: "application/vnd.ms-excel", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", txt: "text/plain", md: "text/markdown",
+  zip: "application/zip", rar: "application/vnd.rar", "7z": "application/x-7z-compressed", tar: "application/x-tar", gz: "application/gzip", tgz: "application/gzip",
+};
+
+export function attachmentKind(fileName: string) {
+  const ext = fileName.split(".").pop()?.toLowerCase() ?? "";
+  const kind = ATTACHMENT_KINDS.find((k) => (k.exts as readonly string[]).includes(ext));
+  return kind ? { ...kind, ext, mime: MIME_BY_EXT[ext] ?? "application/octet-stream" } : null;
 }

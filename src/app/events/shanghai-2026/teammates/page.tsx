@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 import { ATTENDANCE, MIN_ONSITE, ROLES, SKILLS } from "@/lib/hackathon";
 import ParticipantShell, { inputClass, readSavedCode, saveCode } from "@/components/ParticipantShell";
+import PreTeamNotice from "@/components/PreTeamNotice";
 import { Avatar, EmptySlot, roleColor } from "@/components/Avatar";
 
 type Person = { id: string; name: string; role: string | null; crew: string | null; attendance: string | null; major: string | null; skills: string[]; intro: string | null; problem: string | null; canContact: boolean };
@@ -42,8 +43,9 @@ export default function TeammatesPage() {
   const chipStyle = (active: boolean) => (active ? { background: "linear-gradient(135deg, #6366f1, #8b5cf6)" } : undefined);
 
   return (
-    <ParticipantShell wide title={t("找队友广场", "Find Teammates")}
+    <ParticipantShell wide title={t("找队友广场 · 预组队", "Find Teammates · Pre-teaming")}
       subtitle={t(`每队最多 3 人，至少 ${MIN_ONSITE} 人全程线下 · 先在这里认识彼此，再用队伍码组队`, `Up to 3 per team, ${MIN_ONSITE}+ on-site full-time · Meet here, then team up`)}>
+      <PreTeamNotice />
 
       <div className="rounded-3xl bg-white border border-indigo-50 shadow-2xl shadow-indigo-200/40 overflow-hidden mb-8">
         <div className="grid grid-cols-3 divide-x divide-indigo-50 border-b border-indigo-50">

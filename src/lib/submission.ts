@@ -67,12 +67,12 @@ export function coverUrl(path: string | null) {
   return path ? `/api/files/${path}` : null;
 }
 
-export function missingForSubmit(s: Partial<Submission>) {
+export function missingForSubmit(s: Partial<Submission>, fileCount = 0) {
   const missing: string[] = [];
   if (!s.title) missing.push("title");
   if (!s.track) missing.push("track");
   if (!s.tagline) missing.push("tagline");
   if (!s.description || s.description.length < 30) missing.push("description");
-  if (!s.video_url && !s.deck_path && !s.deck_url) missing.push("media");
+  if (!s.video_url && !s.deck_path && !s.deck_url && fileCount === 0) missing.push("media");
   return missing;
 }
