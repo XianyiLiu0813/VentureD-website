@@ -95,7 +95,7 @@ export default function TeamPage() {
               </div>
             </div>
             <div className="flex items-center gap-4 shrink-0">
-              <button onClick={() => setEditing(true)} className="text-xs font-bold text-indigo-600 hover:text-indigo-800">{t("修改信息", "Edit info")}</button>
+              <button onClick={() => setEditing(true)} className="rounded-full bg-indigo-500 hover:bg-indigo-600 px-3.5 py-1.5 text-xs font-bold text-white">{t("✎ 修改报名信息", "✎ Edit my info")}</button>
               <button onClick={() => setShowTicket(true)} className="text-xs font-bold text-indigo-600 hover:text-indigo-800">{t("参赛证", "Badge")}</button>
               <button onClick={signOut} className="text-xs font-semibold text-gray-400 hover:text-gray-600">{t("切换", "Switch")}</button>
             </div>

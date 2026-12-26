@@ -5,7 +5,7 @@ import { findRegistration, rows } from "@/lib/team";
 import { pick, pickMany, text } from "@/lib/validate";
 import { badCodeBlocked, recordBadCode, tooMany } from "@/lib/rateLimit";
 
-const EDITABLE = "name,major,role,crew,attendance,skills,goals,intro,problem,show_in_square,show_wechat";
+const EDITABLE = "name,phone,wechat,major,role,crew,attendance,skills,goals,intro,problem,show_in_square,show_wechat";
 
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
@@ -28,6 +28,10 @@ export async function POST(req: Request) {
   const crew = pick(body.crew, CREWS);
   const attendance = pick(body.attendance, ATTENDANCE);
   const goals = pickMany(body.goals, GOALS);
+  const wechat = text(body.wechat, 60);
+  const phone = text(body.phone, 30).replace(/[\s()-]/g, "");
+  if (!wechat) return Response.json({ error: "MISSING_FIELDS" }, { status: 400 });
+  if (!/^\+?\d{6,15}$/.test(phone)) return Response.json({ error: "INVALID_PHONE" }, { status: 400 });
   if (!role || !crew || !attendance) return Response.json({ error: "MISSING_FIELDS" }, { status: 400 });
   if (goals.length === 0 || goals.length > MAX_GOALS) return Response.json({ error: "INVALID_GOALS" }, { status: 400 });
 
@@ -35,6 +39,8 @@ export async function POST(req: Request) {
   const res = await db(`registrations?id=eq.${me.id}`, {
     method: "PATCH",
     body: JSON.stringify({
+      phone,
+      wechat,
       major: text(body.major, 80) || null,
       role,
       crew,
@@ -48,6 +54,10 @@ export async function POST(req: Request) {
       show_wechat: showInSquare && Boolean(body.showWechat),
     }),
   });
-  if (!res.ok) return Response.json({ error: "SERVER" }, { status: 500 });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    if (res.status === 409 && String(err.message ?? "").includes("phone")) return Response.json({ error: "PHONE_TAKEN" }, { status: 409 });
+    return Response.json({ error: "SERVER" }, { status: 500 });
+  }
   return Response.json({ ok: true });
 }

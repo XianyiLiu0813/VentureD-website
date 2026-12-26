@@ -128,7 +128,7 @@ export default function RegisterPage() {
               </button>
             </div>
             <div className="space-y-4 mb-8">
-              <JoinGroupCard />
+              <JoinGroupCard required />
               <div className="rounded-2xl bg-orange-50 border border-orange-100 px-5 py-4 text-left text-sm text-orange-900 leading-relaxed">
                 <p className="font-bold mb-1">{t("参赛码很重要", "Keep your code")}</p>
                 <p className="text-orange-800/80">
@@ -152,6 +152,11 @@ export default function RegisterPage() {
         ) : (
           <form onSubmit={submit} className="p-6 sm:p-10">
             <input type="text" name="website" value={form.website} onChange={(e) => update("website", e.target.value)} className="hidden" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+
+            <Link href="/events/shanghai-2026/team" className="mb-6 flex items-center justify-between gap-3 rounded-2xl border border-indigo-100 bg-white px-5 py-3.5 text-sm hover:bg-indigo-50/50 transition-colors">
+              <span className="text-gray-600">{t("已经报过名？手机号或微信号填错了？", "Already registered? Wrong phone or WeChat?")}</span>
+              <span className="font-bold text-indigo-600 shrink-0">{t("修改报名信息", "Edit my info")} →</span>
+            </Link>
 
             <p className="text-sm text-gray-600 leading-relaxed rounded-2xl px-5 py-4 mb-10" style={{ background: "linear-gradient(135deg, #f5f3ff, #faf5ff)" }}>
               {t(

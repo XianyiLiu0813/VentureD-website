@@ -65,6 +65,8 @@ export const MAX_TEAM_SIZE = 3;
 export const MIN_ONSITE = 2;
 export const MAX_GOALS = 3;
 export const ORGANIZER_WECHAT = { name: "Andy", id: "lzs_andy" };
+// Official account article whose sign-up link admits people to the participant WeChat group.
+export const GROUP_SIGNUP_URL = "https://mp.weixin.qq.com/s/WxEaQNDw46m_Bn9Y8ZgfzQ";
 
 export const EVENT_START = new Date("2027-01-19T00:00:00+08:00");
 export const TEAM_LOCK = new Date("2027-01-19T14:00:00+08:00");

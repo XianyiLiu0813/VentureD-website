@@ -8,6 +8,8 @@ import { ChoiceCard, Field, GoalPicker, SkillChips } from "@/components/FormBits
 
 type Profile = {
   name: string;
+  phone: string;
+  wechat: string;
   major: string;
   role: string;
   crew: string;
@@ -31,7 +33,7 @@ export default function ProfileEditor({ code, onClose, onSaved }: { code: string
     fetch("/api/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "get", code }) })
       .then((r) => r.json())
       .then(({ profile: r }) => setP({
-        name: r.name, major: r.major ?? "", role: r.role ?? "", crew: r.crew ?? "", attendance: r.attendance ?? "",
+        name: r.name, phone: r.phone ?? "", wechat: r.wechat ?? "", major: r.major ?? "", role: r.role ?? "", crew: r.crew ?? "", attendance: r.attendance ?? "",
         skills: r.skills ?? [], goals: r.goals ?? [], intro: r.intro ?? "", problem: r.problem ?? "",
         showInSquare: r.show_in_square, showWechat: r.show_wechat,
       }))
@@ -56,6 +58,7 @@ export default function ProfileEditor({ code, onClose, onSaved }: { code: string
     e.preventDefault();
     if (!p) return;
     setError("");
+    if (!p.phone.trim() || !p.wechat.trim()) return setError(t("手机号和微信号不能为空", "Phone and WeChat ID are required"));
     if (!p.role || !p.crew || !p.attendance) return setError(t("请选择战队位置、出发方式和参与方式", "Pick your seat, crew status and attendance"));
     if (p.goals.length === 0) return setError(t(`「最想解锁什么」请选择 1–${MAX_GOALS} 项`, `Pick 1–${MAX_GOALS} goals`));
     setSaving(true);
@@ -63,7 +66,12 @@ export default function ProfileEditor({ code, onClose, onSaved }: { code: string
     const data = res ? await res.json().catch(() => ({})) : {};
     setSaving(false);
     if (res?.ok) onSaved();
-    else setError(data.error === "LOCKED" ? t("作品提交已截止，信息不能再修改", "Submissions have closed — edits are locked") : t("保存失败，请稍后再试", "Couldn't save — try again"));
+    else setError(
+      data.error === "LOCKED" ? t("作品提交已截止，信息不能再修改", "Submissions have closed — edits are locked")
+      : data.error === "INVALID_PHONE" ? t("手机号格式不对，请只填数字（可带 + 区号）", "Invalid phone number — digits only, optional + country code")
+      : data.error === "PHONE_TAKEN" ? t("这个手机号已经被其他报名使用了，请检查是否填对", "That phone number is already used by another registration — please double-check")
+      : t("保存失败，请稍后再试", "Couldn't save — try again")
+    );
   }
 
   return (
@@ -77,9 +85,18 @@ export default function ProfileEditor({ code, onClose, onSaved }: { code: string
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="font-black text-xl text-[#0f0e2a]">{t("修改我的信息", "Edit my info")}</p>
-                <p className="text-xs text-gray-400 mt-1">{t(`${p.name} · 姓名、年龄、手机号、微信号和学校不能在线修改，如需更改请联系工作人员`, `${p.name} · Name, age, phone, WeChat and school can't be changed here — contact the organizers`)}</p>
+                <p className="text-xs text-gray-400 mt-1">{t(`${p.name} · 姓名、年龄和学校不能在线修改，如需更改请联系工作人员`, `${p.name} · Name, age and school can't be changed here — contact the organizers`)}</p>
               </div>
               <button type="button" onClick={onClose} className="text-gray-300 hover:text-gray-500 text-2xl leading-none" aria-label={t("关闭", "Close")}>×</button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Field label={t("手机号", "Phone")} required hint={t("用于联系和找回参赛码", "For contact & code recovery")}>
+                <input className={inputClass} type="tel" maxLength={30} value={p.phone} onChange={(e) => update("phone", e.target.value)} />
+              </Field>
+              <Field label={t("微信号", "WeChat ID")} required hint={t("不是昵称", "Not nickname")}>
+                <input className={inputClass} maxLength={60} value={p.wechat} onChange={(e) => update("wechat", e.target.value)} />
+              </Field>
             </div>
 
             <Field label={t("你能怎样参与？", "How will you take part?")} required hint={t(`每队至少 ${MIN_ONSITE} 人全程线下`, `${MIN_ONSITE}+ per team on-site full-time`)}>

@@ -180,6 +180,9 @@ export default function Shanghai2026Page() {
               {t("找队友广场", "Find Teammates")} →
             </Link>
           </div>
+          <Link href="/events/shanghai-2026/team" className="mt-5 self-start text-sm font-semibold text-white/50 hover:text-white/80 transition-colors">
+            {t("已报名？修改报名信息", "Already registered? Edit your info")} →
+          </Link>
         </div>
       </section>
 
