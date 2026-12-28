@@ -20,24 +20,12 @@ export default function Shanghai2026Page() {
       color: "#6366f1",
     },
     {
-      zh: "香港科技大学",
-      en: "HKUST",
-      enFull: "The Hong Kong University of Science and Technology",
-      desc: t(
-        "未来空间赛道冠名方，各赛道第一名直通港科大百万奖金创业大赛上海赛区复赛环节。",
-        "Future Space track sponsor. Each track winner advances directly to the Shanghai semifinal of the HKUST Million-Dollar Entrepreneurship Competition."
-      ),
-      icon: "🎓",
-      gradient: "linear-gradient(135deg, #8b5cf6, #a855f7)",
-      color: "#8b5cf6",
-    },
-    {
       zh: "香港科技大学上海产教融合中心",
       en: "HKUST Shanghai Center",
       enFull: "HKUST Shanghai Center",
       desc: t(
-        "与香港科技大学共同冠名未来空间赛道，支持青年创造者探索 AI 与空间场景的融合创新。",
-        "Co-sponsors the Future Space track with HKUST, supporting young builders exploring AI in real spaces."
+        "联合主办单位，同时冠名未来空间赛道，支持青年创造者探索 AI 与空间场景的融合创新。",
+        "Co-organizer and Future Space track sponsor, supporting young builders exploring AI in real spaces."
       ),
       icon: "🏛️",
       gradient: "linear-gradient(135deg, #3b82f6, #6366f1)",
@@ -57,6 +45,7 @@ export default function Shanghai2026Page() {
       directionsTitle: t("参考创新方向", "Suggested Directions"),
       directions: [t("AI 随身助理与智能穿戴", "AI companions & wearables"), t("智能家居与生活辅助设备", "Smart home & daily-life devices"), t("智能办公与商业服务终端", "Smart office & service terminals"), t("现有硬件产品的 AI 能力升级", "AI upgrades for existing hardware")],
       resources: [t("TiDB 原厂开发人员现场指导", "On-site guidance from TiDB engineers"), t("赛事期间无限 Token 及平台使用额度", "Unlimited tokens & platform credits during the event"), t("提供硬件套件", "Hardware kits provided"), t("无需提前具备 TiDB Link 使用经验", "No prior TiDB Link experience needed")],
+      banner: t("第一名直通港科大百万奖金创业大赛上海赛区复赛环节", "1st place advances to the Shanghai semifinal of the HKUST Million-Dollar Entrepreneurship Competition"),
       prizes: [{ label: t("一等奖", "1st"), value: "¥25,000" }, { label: t("二等奖", "2nd"), value: "¥15,000" }, { label: t("三等奖", "3rd"), value: "¥10,000" }],
       extraPrizes: [] as { name: string; value: string }[],
     },
@@ -64,7 +53,7 @@ export default function Shanghai2026Page() {
       num: "02", value: "future_space", en: "FUTURE SPACE", zh: t("未来空间赛道", "Future Space"), icon: "🏙️", color: "#8b5cf6",
       gradient: "linear-gradient(135deg, #8b5cf6, #a855f7)",
       tagline: t("重新构想人与空间的智能交互", "Reimagine how people interact with space"),
-      sponsors: [t("香港科技大学", "HKUST"), t("香港科技大学上海产教融合中心", "HKUST Shanghai Center"), t("影目科技 INMO", "INMO")],
+      sponsors: [t("香港科技大学上海产教融合中心", "HKUST Shanghai Center"), t("影目科技 INMO", "INMO")],
       intro: t("聚焦 AI 与空间场景的融合创新，重新构想人与空间的互动方式，打造更智能、更高效、更具人文关怀的未来空间。", "AI meets physical space: reimagine how people interact with the spaces around them — smarter, more efficient, more humane."),
       task: t("选择真实空间场景，设计具备智能感知、智能交互或智能运营能力的未来空间方案，展示核心功能及应用价值。选手需基于影目的 INMO Future 进行开发。", "Pick a real space and design a future-space solution with intelligent sensing, interaction or operations — and demo its core value. Build on INMO Future."),
       chain: [] as string[],
@@ -72,11 +61,11 @@ export default function Shanghai2026Page() {
       directions: [t("未来学习与协作空间：教室、自习室与跨校协作体验", "Learning & collaboration: classrooms, study rooms, cross-campus collaboration"), t("未来创造与探索空间：创客工坊、开放科研空间与灵感孵化场域", "Making & exploration: maker spaces, open labs, idea incubation"), t("未来生活与居住空间：宿舍、家庭、社区、适老化及无障碍空间", "Living: dorms, homes, communities, elderly-friendly & accessible spaces"), t("未来城市与公共微空间：低碳环保、文化社交、校园公共空间与共享枢纽", "City & public micro-spaces: low-carbon, cultural & social, campus commons, shared hubs")],
       note: t("本赛道不设单一命题限制，鼓励团队跨界创新、自主选题。", "No single fixed prompt — teams are encouraged to cross boundaries and choose their own problem."),
       resources: [] as string[],
+      banner: t("香港科技大学百万奖金创业大赛上海赛区复赛直通车名额 × 1", "1 direct pass to the Shanghai semifinal of the HKUST Million-Dollar Entrepreneurship Competition"),
       prizes: [] as { label: string; value: string }[],
       extraPrizes: [
-        { name: t("港科大上海中心特色营特邀", "HKUST Shanghai Center special camp invitation"), value: t("× 3 名", "× 3") },
         { name: "INMO Future AR 眼镜", value: t("× 1 台", "× 1") },
-        { name: t("INMO AI 眼镜", "INMO AI glasses"), value: t("× 2 台", "× 2") },
+        { name: "INMO Go3 AI 眼镜", value: t("× 2 台", "× 2") },
       ],
     },
     {
@@ -90,6 +79,7 @@ export default function Shanghai2026Page() {
       directionsTitle: t("参考创新方向", "Suggested Directions"),
       directions: [t("AI 医学影像分析与报告解读", "AI medical imaging analysis & report reading"), t("智能导诊与医疗服务", "Smart triage & care services"), t("慢病管理与数字健康", "Chronic disease management & digital health"), t("医疗工作流程与效率优化", "Clinical workflow & efficiency"), t("AI for Science 与医学科研辅助", "AI for Science & medical research support")],
       resources: [t("德适科技 iMed-6.0：医疗影像理解、病灶定位与定量分析、影像报告生成等", "Diagens iMed-6.0: medical image understanding, lesion localization & quantification, report generation"), t("智诊科技 WiseDiagV3：医学语义理解、临床推理、多模态资料分析与医疗智能体开发等", "WiseDiag WiseDiagV3: medical language understanding, clinical reasoning, multimodal analysis, medical agents")],
+      banner: t("第一名直通港科大百万奖金创业大赛上海赛区复赛环节", "1st place advances to the Shanghai semifinal of the HKUST Million-Dollar Entrepreneurship Competition"),
       prizes: [{ label: t("一等奖", "1st"), value: "¥15,000" }, { label: t("二等奖", "2nd"), value: "¥10,000" }, { label: t("三等奖", "3rd"), value: "¥5,000" }],
       extraPrizes: [] as { name: string; value: string }[],
     },
@@ -195,7 +185,7 @@ export default function Shanghai2026Page() {
             {t("联合主办", "Co-Organizers")}
           </h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             {orgs.map((org, i) => (
               <div key={i} className="rounded-2xl border border-gray-100 hover:border-indigo-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-white overflow-hidden">
                 <div className="h-2" style={{ background: org.gradient }} />
@@ -240,7 +230,7 @@ export default function Shanghai2026Page() {
             Agent for the Real World
           </h2>
           <p className="text-gray-500 leading-relaxed mb-12 max-w-2xl" style={{ fontSize: "0.95rem" }}>
-            {t("硬件、未来空间、生物医疗三大赛道。各赛道第一名直通港科大百万奖金创业大赛上海赛区复赛环节。", "Hardware, Future Space and Healthcare. Each track winner advances directly to the Shanghai semifinal of the HKUST Million-Dollar Entrepreneurship Competition.")}
+            {t("硬件、未来空间、生物医疗三大赛道，每个赛道都有冠名企业提供的技术资源和奖项。", "Hardware, Future Space and Healthcare — each track comes with resources and prizes from its sponsors.")}
           </p>
 
           <div className="space-y-8">
@@ -336,7 +326,7 @@ export default function Shanghai2026Page() {
                           </div>
                         )}
                         <p className="rounded-full px-4 py-2.5 text-xs font-bold text-white text-center" style={{ background: "linear-gradient(135deg, #4f46e5, #8b5cf6)" }}>
-                          {t("第一名直通港科大百万奖金创业大赛上海赛区复赛环节", "1st place advances to the HKUST Million-Dollar Entrepreneurship Competition Shanghai semifinal")}
+                          {tr.banner}
                         </p>
                       </div>
                       <Link href={`/events/shanghai-2026/submit?track=${tr.value}`} className="flex items-center justify-center gap-2 rounded-full border-2 px-6 py-3 text-sm font-bold transition-all hover:-translate-y-0.5" style={{ borderColor: `${tr.color}40`, color: tr.color }}>

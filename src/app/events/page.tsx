@@ -84,7 +84,6 @@ export default function EventsPage() {
                   <div className="space-y-3">
                     {[
                       { zh: "VentureD Hackathon", en: "VentureD Hackathon", icon: "✦" },
-                      { zh: "香港科技大学", en: "HKUST", icon: "🎓" },
                       { zh: "香港科技大学上海产教融合中心", en: "HKUST Shanghai Center", icon: "🏛️" },
                     ].map((org, i) => (
                       <div key={i} className="flex items-center gap-3 p-4 rounded-xl border border-orange-50 bg-white/70">
