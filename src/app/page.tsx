@@ -48,7 +48,7 @@ export default function HomePage() {
 
   const tracks = [
     { num: "01", name: t("硬件赛道", "Hardware"), sub: "HARDWARE", partner: "TiDB", color: "#6366f1", icon: "🔌", gradient: "linear-gradient(135deg, #6366f1, #8b5cf6)", desc: t("开发面向真实需求的 AI 智能硬件", "Build AI hardware for real needs") },
-    { num: "02", name: t("未来空间赛道", "Future Space"), sub: "FUTURE SPACE", partner: t("香港科技大学上海产教融合中心 · 影目科技", "HKUST Shanghai Center · INMO"), color: "#8b5cf6", icon: "🏙️", gradient: "linear-gradient(135deg, #8b5cf6, #a855f7)", desc: t("重新构想人与空间的智能交互", "Reimagine how people interact with space") },
+    { num: "02", name: t("未来空间赛道", "Future Space"), sub: "FUTURE SPACE", partner: t("香港科技大学上海产教融合中心 · 影目科技", "The Hong Kong University of Science and Technology Shanghai Center · INMO"), color: "#8b5cf6", icon: "🏙️", gradient: "linear-gradient(135deg, #8b5cf6, #a855f7)", desc: t("重新构想人与空间的智能交互", "Reimagine how people interact with space") },
     { num: "03", name: t("生物医疗赛道", "Healthcare"), sub: "HEALTHCARE", partner: t("德适科技 · 智诊科技", "Diagens · WiseDiag"), color: "#10b981", icon: "🩺", gradient: "linear-gradient(135deg, #10b981, #0d9488)", desc: t("用 AI 探索医疗健康创新", "Explore healthcare innovation with AI") },
   ];
 
@@ -218,7 +218,7 @@ export default function HomePage() {
                   <div className="space-y-3">
                     {[
                       { zh: "VentureD Hackathon", en: "VentureD Hackathon", icon: "✦" },
-                      { zh: "香港科技大学上海产教融合中心", en: "HKUST Shanghai Center", icon: "🏛️" },
+                      { zh: "香港科技大学上海产教融合中心", en: "The Hong Kong University of Science and Technology Shanghai Center", icon: "🏛️" },
                     ].map((org, i) => (
                       <div key={i} className="flex items-center gap-3 p-4 rounded-xl border border-orange-50 bg-white/70">
                         <span className="text-lg shrink-0">{org.icon}</span>
